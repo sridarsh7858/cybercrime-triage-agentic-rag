@@ -1,0 +1,64 @@
+# Cybercrime Triage AI — Agentic RAG (project context)
+
+## Working rules
+- The user writes the code themselves. Explain and guide; do not change repo code without explicit approval.
+- No Claude/AI attribution anywhere in git (commits, PRs, code comments).
+
+## Core concept (never changes)
+"The model classifies. The playbooks prescribe." The LLM only understands/classifies the complaint;
+every action shown comes from cited official playbooks (RBI, I4C, CERT-In, NPCI, DoT, SEBI, MITRE ATT&CK)
+in `app/data/playbooks/`. Zero uncited actions.
+
+## Phase 1 (current code)
+- LangGraph pipeline in `app/services/agentic_rag_service.py` (7 nodes): A sanitize → B route (greeting/incident)
+  → C retrieve (ChromaDB top-4) → D grade → E generate triage → F critique (revise once) → G ground_playbook (no LLM).
+- Llama 3.2 3B via Ollama, nomic-embed-text, ChromaDB (`data/ChromaDB_Indian/`, ~840 MB, not in git), EasyOCR,
+  FastAPI, React/Vite/Tailwind frontend (victim + cyber-cell dashboards, localStorage case store).
+- Eval harness in `eval/`, paper in `paper/main.tex`.
+
+## Phase 2 plan (proposed, NOT implemented yet)
+Full write-up: `docs/Phase2_Study_Guide_v2.pdf` (30 pages, updated 2026-11-30 with the I4C dataset as C1; v1 = `Phase2_Study_Guide.pdf`).
+Part B = changes C1–C14, Part C = new architecture, budget, 3-week plan. HTML source was built in a session scratchpad (temporary).
+- C1 dedupe + honest eval (split by template) · C2 AWS serverless (Lambda, API Gateway, DynamoDB, S3+CloudFront, Cognito)
+- C3 `LLM_PROVIDER = ollama | bedrock` (Nova Micro for A/B/D/F, Nova Lite for E/H, Titan embeddings; Claude Haiku for comparison)
+- C4 reversible PII pseudonymisation node (Comprehend + regex for UPI/IFSC/UTR; token map cyber-cell only)
+- C5 4-intent router: small talk / help question / scam check / complaint (only complaints reach cyber cell)
+- C6 hybrid retrieval BM25 + vector → RRF → rerank → top 4
+- C7 constrained labels (pick from fixed taxonomy) + fact extraction form
+- C8 playbook upgrade: fix generic/always bugs, category keys, `when` conditions, time phases, non-financial crimes
+- C9 node H: officer summary + priority score · C10 Textract · C11 Cognito roles (citizen / cyber_cell)
+- C12 DynamoDB tables (cases, questions, pii_maps, identifiers), background processing
+- C13 analytics + linked-cases graph · C14 ablations + metrics (step P/R, diversity, PII leak rate, routing acc, cost/case)
+- Budget: $10 now / $30 total. Run ablations locally on Ollama; Bedrock only for headline numbers. Set budget alarms first.
+- Week 1 local ($0): C1, C8, C5, C7, C6, C4. Week 2: AWS setup.
+
+## Dataset decision (2026-11-30)
+- Current dataset is bad: 300,999 rows but only 1,083 unique templated texts; platform/city/keywords/user fields are random;
+  Phase 1 Precision@4 = 100% is inflated by duplicates; README wrongly calls it "US CFPB".
+- Decision: switch to the **I4C / IndiaAI CyberGuard AI Hackathon (2024)** dataset — real NCRP complaints.
+  Columns: `category` (~15), `sub_category` (~35), `crimeaditionalinfo` (free text, Hinglish, messy). ~85–90k rows, heavily imbalanced.
+  Download mirror: https://huggingface.co/datasets/Dev523/Crime-Reports-Dataset (community mirror).
+  Checked 2026-11-30: tagged apache-2.0 but README is empty (no provenance); train 93.7k + test 31.2k = 124,915 rows,
+  15 categories / 35 sub-categories, 56 MB. Apache tag is the uploader's claim — the original data is I4C's, so the tag
+  alone doesn't prove permission; cite I4C/IndiaAI as source and confirm with guide. Preview shows: templated
+  "FRAUD THROUGH UPI ... PLEASE HOLD REVERSE" rows, empty/one-word texts, null sub_category for sexual-content
+  categories, digits stripped, real names/emails in text, and some English LLM-style rows (DoS/Malware classes) that look synthetic.
+  Paper using it: arXiv 2412.16614.
+- Open items: confirm license/permission with guide (some repos say original data is confidential); profile the data
+  (row count, duplicates, empty rows, class balance, PII); use stratified splits + macro-F1; update `eval/taxonomy.py`
+  and the C8 playbook category mapping to the new ~35 sub-categories; PII masking (C4) becomes mandatory.
+- Optional extra test sets: Indian Cyber Scam PhoneCall Hinglish dataset (HF `ysangam/...`) and UCI SMS Spam Collection
+  for the scam-check intent.
+- Downloaded 2026-11-30 to `data/i4c_cyberguard/train.csv` (42 MB) and `test.csv` (14 MB) — gitignored via `/data/`.
+  Columns: category, sub_category, crimeaditionalinfo (multi-line quoted text — parse with a real CSV parser).
+- Profiled 2026-11-30 (old corpus read from chroma.sqlite3 for same metrics):
+  OLD: 300,999 rows, 1,083 unique (0.4%), median 19 words, 7 cat / 28 sub, imbalance 60:1 after dedupe, 0% Hinglish.
+  NEW: 124,915 rows, 105,088 unique (84%), 103,103 usable (deduped, >=5 words), median 52 words (p90 150),
+  16 cat / 38 sub (8,827 null sub = sexual-content cats), imbalance 25,194:1 (several classes with 1–2 rows),
+  11.6% Hinglish, 8.9% "PLEASE HOLD REVERSE" bank boilerplate, 7.5% under 5 words, 545 texts with conflicting labels,
+  17.4% of test texts also in train (leak → re-split after dedupe). ALL digits stripped (no amounts/phones/UPI IDs)
+  and punctuation stripped in real rows. Cyber Attack/Dependent Crimes (4,869 rows) is 100% synthetic LLM text
+  (only rows with punctuation) → train-only, never test. Sub-categories are mostly payment-channel based and visibly noisy.
+  Verdict: much better fit (scorecard ~68/100 vs ~24/100), real NCRP taxonomy; weak on fact extraction (digits gone).
+- Next step: cleaning plan (dedupe, drop <5 words, handle boilerplate, merge tiny classes, synthetic = train-only,
+  template-aware re-split, macro-F1) → honest baseline (C1).
