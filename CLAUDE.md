@@ -4,6 +4,13 @@
 - The user writes the code themselves. Explain and guide; do not change repo code without explicit approval.
 - No Claude/AI attribution anywhere in git (commits, PRs, code comments).
 
+## Branches (2026-12-01)
+- `main` + tag `phase1` = complete Phase 1 (code, eval, paper, decks). Never touch for Phase 2 work.
+- `phase2` = clean slate: only docs/Phase2 plan + Python config. The user rebuilds everything step by step
+  to re-learn it; guide them (explain, give pseudocode/skeletons on request), they write the code.
+  Phase 1 files can be referenced with `git show phase1:<path>`.
+- Dataset stays local in `data/` (gitignored); repo is PUBLIC, never commit the I4C data.
+
 ## Core concept (never changes)
 "The model classifies. The playbooks prescribe." The LLM only understands/classifies the complaint;
 every action shown comes from cited official playbooks (RBI, I4C, CERT-In, NPCI, DoT, SEBI, MITRE ATT&CK)
