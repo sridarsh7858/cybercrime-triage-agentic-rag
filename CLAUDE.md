@@ -37,6 +37,31 @@ Part B = changes C1–C14, Part C = new architecture, budget, 3-week plan. HTML 
 - C12 DynamoDB tables (cases, questions, pii_maps, identifiers), background processing
 - C13 analytics + linked-cases graph · C14 ablations + metrics (step P/R, diversity, PII leak rate, routing acc, cost/case)
 - Budget: $10 now / $30 total. Run ablations locally on Ollama; Bedrock only for headline numbers. Set budget alarms first.
+
+## Phase 2 progress + roadmap (updated 2026-12-03)
+Done (commit a847d2c on `phase2`): C1 steps 1–3. `scripts/clean_i4c.py` → `build_labels.py` (+ `i4c_taxonomy.py`) →
+`split_i4c.py`. 97,997 eval rows, 29 `label_sub` classes, group-aware StratifiedGroupKFold split 71,185 / 13,406 / 13,406
+(`data/i4c_cyberguard/split.csv`, frozen; the 4,159-row "hold reverse" group is forced to train). Synthetic rows are fully excluded.
+Rules: tune on val, score test once; RAG index (Chroma/BM25) built from TRAIN rows only; macro-F1 headline,
+reported on all test rows and excluding boilerplate, with and without `other_cyber_crime`. LLM runs use a ~1–2k stratified test sample.
+**C1 step 4 DONE (2026-12-05):** `scripts/baselines.py`. C tuned on val (`baselines/run.log`): C=0.5 0.3047 · C=1 0.3136 ·
+**C=2 0.3177 (winner)** · C=4 0.3148 · C=8 0.3113. Final run (`run2.log`, `baseline_report.txt`, `tfidf_lr.joblib`) TEST once:
+majority macro-F1 0.013 (acc 23.7%) · **TF-IDF+LogReg macro-F1 0.301 all / 0.322 no-other / 0.298 no-boiler / 0.318 both, acc 46.2%**.
+Per-class: best card_sim_swap 0.69, internet_banking 0.61, upi 0.60; zero F1 cyber_terrorism + cyber_trafficking; vishing only 0.315.
+**RESUME HERE: step 6 C7** (constrained labels + fact form).
+In the paper, report the full C grid from run.log (C chosen on val only).
+1. C1 finish: 4 baselines (majority class + TF-IDF/LogReg, macro-F1) · 5 commit
+2. Week 1 local: 6 C7 labels+fact form · 7 C8 playbooks · 8 C6 hybrid retrieval (train-only index) · 9 C5 router · 10 C4 PII ·
+   11 rebuild LangGraph pipeline · 12 C9 node H · 13 pytest unit/e2e tests · 14 local eval vs baseline
+3. Week 2 AWS: 15 budget alarms · 16 C3 provider switch · **17 Docker packaging + deploy**: Dockerfile → test locally → push to ECR →
+   Lambda from container image → API Gateway; frontend on S3+CloudFront (not containerised); re-embed index with Titan, store in S3
+   (no OpenSearch Serverless: too costly; no ECS/EKS) · 18 C12 DynamoDB · 19 C11 Cognito · 20 C10 Textract · 21 cloud smoke test
+4. Week 3: 22 C13 analytics · 23 C14 ablations (incl. LLM-only/no-RAG, BM25 vs vector vs hybrid vs +rerank) · 24 metrics ·
+   25 headline Bedrock run + Haiku comparison · 26 error analysis · 27 paper · 28 demo/deck ·
+   **28.5 end-to-end output check: one sample complaint per class (all 29), locally and on cloud; each shows the crime type + matching
+   playbook steps, EVERY step with its official citation (zero uncited actions); fix gaps before the freeze** · 29 merge to main + tag.
+- RAG honesty: retrieval for classification must be proven by ablation; RAG over playbooks/FAQ for help questions is the clear use;
+  playbook action lookup by label is a deterministic mapping, not RAG.
 - Week 1 local ($0): C1, C8, C5, C7, C6, C4. Week 2: AWS setup.
 
 ## Dataset decision (2026-11-30)
