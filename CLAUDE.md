@@ -70,7 +70,12 @@ wrong citations (KYC/credit-report/awareness steps pointed at the 2017 liability
 Security Controls, not lending; 2022 lending guidelines repealed by Digital Lending Directions 2025 Id=12848).
 IT Rules 3(2)(b) removal limit is now 2 hours (from 24 h, in force 20 Feb 2026, PIB PRID=2245026).
 Manual browser check still needed: npci_udrm (403 to bots), it_act + bns (India Code timeouts).
-**RESUME HERE: step 8 C6 hybrid retrieval (BM25 + vector → RRF → rerank, index from TRAIN rows only).**
+**RESUME HERE (2026-12-07): NO new development until the user has learned C7 + C8.** At session start, remind the user:
+1. Browser-check 3 links: NPCI UPI dispute page (403 to bots), IT Act + BNS PDFs on India Code (timed out).
+2. Read every playbook step (`python scripts/playbook_report.py show <label> --money yes`), start with financial_fraud/upi.
+3. Confirm on cybercrime.gov.in the "Report Women/Child Related Crime" section + anonymous option (CIT-SEX-01 wording).
+Then help the user learn what was built (C7 classify/shortlist/extract/identifiers, C8 schema/selector/JSON/tests):
+explain, quiz, walk through code. Only after that: step 8 C6 hybrid retrieval (BM25 + vector → RRF → rerank, TRAIN-only index).
 In the paper, report the full C grid from run.log (C chosen on val only).
 1. C1 finish: 4 baselines (majority class + TF-IDF/LogReg, macro-F1) · 5 commit
 2. Week 1 local: 6 C7 labels+fact form · 7 C8 playbooks · 8 C6 hybrid retrieval (train-only index) · 9 C5 router · 10 C4 PII ·
