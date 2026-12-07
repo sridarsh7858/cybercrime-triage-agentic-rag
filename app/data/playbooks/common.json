@@ -1,0 +1,49 @@
+{
+  "playbook": "Common steps (all crime types)",
+  "revision": "2026-12-07",
+  "description": "The few actions that apply to every complaint. Kept deliberately short: anything that only makes sense for money cases lives in financial_fraud.json behind a money_lost condition, so a stalking or CSAM case never gets bank advice.",
+  "steps": [
+    {
+      "id": "CIT-ALL-01",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 10,
+      "match": [{"labels": ["*"]}],
+      "exclude_labels": ["csam/general", "rape_gang_rape_content/general", "sexually_obscene_material/general", "sexually_explicit_act/general"],
+      "text": "File a complaint on the National Cyber Crime Reporting Portal (cybercrime.gov.in) and keep the acknowledgement number. Quote it in every later contact with the police, your bank or the platform.",
+      "source": "ncrp",
+      "cite": "NCRP - Report Cyber Crime"
+    },
+    {
+      "id": "CIT-ALL-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 20,
+      "match": [{"labels": ["*"]}],
+      "exclude_labels": ["csam/general", "rape_gang_rape_content/general", "sexually_obscene_material/general", "sexually_explicit_act/general"],
+      "text": "Keep the evidence before anything is deleted: screenshots of the chats, posts or profiles, the links (URLs), phone numbers, user IDs, email addresses, transaction reference numbers, and the dates and times. The NCRP complaint asks for these details.",
+      "source": "ncrp",
+      "cite": "NCRP - complaint form (incident details and evidence)"
+    },
+    {
+      "id": "CC-ALL-01",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 10,
+      "match": [{"labels": ["*"]}],
+      "text": "Open the case against the NCRP acknowledgement number and record when the victim first reported it (1930 call or portal). Every later action is timed from this point.",
+      "source": "ncrp",
+      "cite": "NCRP case record"
+    },
+    {
+      "id": "CC-ALL-02",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 40,
+      "match": [{"labels": ["*"]}],
+      "text": "Acquire the digital evidence (screenshots, exported chats, device images, logs), compute hash values, keep the chain of custody, and prepare the certificate for electronic records so they are admissible in court.",
+      "source": "bsa",
+      "cite": "Bharatiya Sakshya Adhiniyam, 2023, s.63 and the Schedule certificate (Parts A and B, with hash values)"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "playbook": "Financial fraud and money-loss steps",
+  "revision": "2026-12-07",
+  "description": "Steps for the 7 financial_fraud sub-categories, plus the money steps that other crime types get ONLY when the fact form says money was lost (or does not say). Rewritten from the Phase 1 india_consumer / india_soc corpora: generic/always flags removed, wrong citations fixed (Phase 1 pointed KYC, awareness and credit-report steps at the 2017 liability circular, and 'digital lending' at the Digital Payment Security Controls direction).",
+  "steps": [
+    {
+      "id": "CIT-FIN-01",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 1,
+      "match": [
+        {"labels": ["financial_fraud/*"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud", "social_media_crime/email_crime", "social_media_crime/profile_hacking_identity_theft", "social_media_crime/fake_profile", "hacking/*", "cryptocurrency_crime/general", "online_gambling/general", "other_cyber_crime/general", "sexually_explicit_act/general"],
+         "when": {"money_lost": true}}
+      ],
+      "text": "Call the 1930 cyber crime helpline now, or report at cybercrime.gov.in. The faster it is reported, the better the chance that the money can be put on hold in the receiving account before it is withdrawn.",
+      "source": "ncrp",
+      "cite": "1930 helpline / NCRP - financial fraud reporting (CFCFRMS)"
+    },
+    {
+      "id": "CIT-FIN-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [
+        {"labels": ["financial_fraud/*"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud", "social_media_crime/email_crime", "social_media_crime/profile_hacking_identity_theft", "social_media_crime/fake_profile", "hacking/*", "other_cyber_crime/general", "sexually_explicit_act/general"],
+         "when": {"money_lost": true}}
+      ],
+      "text": "Tell your bank at once through its 24x7 fraud channel (app, phone banking, SMS or branch) and ask it to block the card, UPI or net-banking access involved. Banks must give customers a 24x7 way to report unauthorised transactions and block a payment instrument.",
+      "source": "rbi_liability_2017",
+      "cite": "Para 5 (24x7 reporting channels) and para 6"
+    },
+    {
+      "id": "CIT-FIN-03",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 1,
+      "match": [
+        {"labels": ["financial_fraud/upi", "financial_fraud/card_sim_swap", "financial_fraud/internet_banking", "financial_fraud/ewallet", "financial_fraud/vishing"]},
+        {"labels": ["social_media_crime/profile_hacking_identity_theft", "hacking/*"], "when": {"money_lost": true}}
+      ],
+      "text": "If the money left your account WITHOUT your approval (you did not make or authorise the payment), report it to the bank in writing within three working days. For such unauthorised electronic transactions the RBI circular gives the customer zero liability when reported within three working days, and the bank must credit the disputed amount to your account (shadow reversal) within 10 working days of your report. If you made the payment yourself because you were tricked, this zero-liability rule usually does not apply, but report it anyway.",
+      "source": "rbi_liability_2017",
+      "cite": "Para 6 (zero liability, 3 working days), para 7 (limited liability), para 8 (credit within 10 working days)"
+    },
+    {
+      "id": "CIT-FIN-04",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 2,
+      "match": [
+        {"labels": ["financial_fraud/upi"]},
+        {"labels": ["financial_fraud/vishing", "financial_fraud/ewallet", "social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "other_cyber_crime/general"],
+         "when": {"methods_any": ["qr_code_or_collect"]}}
+      ],
+      "text": "Raise a dispute inside your UPI app against the exact transaction (it needs the UPI transaction ID / UTR). If the app or bank does not resolve it, escalate through the NPCI UPI dispute redressal mechanism.",
+      "source": "npci_udrm",
+      "cite": "UPI Dispute Redressal Mechanism"
+    },
+    {
+      "id": "CIT-FIN-05",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 3,
+      "match": [
+        {"labels": ["financial_fraud/card_sim_swap"]},
+        {"labels": ["financial_fraud/vishing", "financial_fraud/internet_banking", "financial_fraud/upi", "financial_fraud/ewallet", "social_media_crime/cheating_by_impersonation", "other_cyber_crime/general"],
+         "when": {"methods_any": ["card_details_shared"]}}
+      ],
+      "text": "Block (hotlist) the debit or credit card through the bank's app, phone banking or branch, and ask for a replacement card with a new number.",
+      "source": "rbi_liability_2017",
+      "cite": "Para 5 (reporting loss/theft of payment instrument; customers must be able to block it)"
+    },
+    {
+      "id": "CIT-FIN-06",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 4,
+      "match": [
+        {"labels": ["financial_fraud/card_sim_swap"], "when": {"methods_any": ["sim_swap"]}},
+        {"labels": ["financial_fraud/upi", "financial_fraud/internet_banking", "financial_fraud/vishing", "social_media_crime/profile_hacking_identity_theft", "hacking/*"],
+         "when": {"methods_any": ["sim_swap"]}}
+      ],
+      "text": "If your SIM suddenly stopped working or a duplicate SIM was issued, contact your mobile operator immediately, and use 'Know your mobile connections' on the Sanchar Saathi portal to see every connection issued in your name and report the ones that are not yours.",
+      "source": "sanchar_saathi",
+      "cite": "Sanchar Saathi - Know your mobile connections"
+    },
+    {
+      "id": "CIT-FIN-07",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [
+        {"labels": ["financial_fraud/vishing"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "financial_fraud/upi", "financial_fraud/card_sim_swap", "financial_fraud/internet_banking", "financial_fraud/ewallet", "other_cyber_crime/general"],
+         "when": {"contact_channel_any": ["phone_call", "sms", "whatsapp"]}}
+      ],
+      "text": "Report the fraud caller's number, SMS or WhatsApp message on Chakshu (Sanchar Saathi) so the Department of Telecommunications can act against the number. Chakshu is for the fraud communication only: the money loss itself must still be reported on 1930 / cybercrime.gov.in.",
+      "source": "sanchar_saathi",
+      "cite": "Sanchar Saathi - Chakshu (report suspected fraud communication)"
+    },
+    {
+      "id": "CIT-FIN-08",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 5,
+      "match": [
+        {"labels": ["financial_fraud/vishing", "social_media_crime/cheating_by_impersonation", "financial_fraud/upi", "financial_fraud/internet_banking", "other_cyber_crime/general"],
+         "when": {"methods_any": ["impersonation"]}}
+      ],
+      "text": "If the caller claimed to be police, CBI, NCB, RBI, Enforcement Directorate or another agency, said a parcel or a relative is involved in a crime, or kept you on a video call ('digital arrest') to demand money to settle the case: this is a known fraud. The Ministry of Home Affairs advises reporting such calls at once on 1930 or cybercrime.gov.in. Disconnect and do not send money.",
+      "source": "pib_digital_arrest",
+      "cite": "MHA alert on 'Digital Arrest' (14 May 2024)"
+    },
+    {
+      "id": "CIT-FIN-09",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 6,
+      "match": [
+        {"labels": ["financial_fraud/*", "social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "hacking/unauthorised_access_data_breach", "other_cyber_crime/general"],
+         "when": {"methods_any": ["remote_access_app"]}}
+      ],
+      "text": "If someone made you install a screen-sharing or remote-access app (AnyDesk, TeamViewer, QuickSupport or similar), uninstall it, restart the phone, and scan it with the free bot-removal and security tools from the Cyber Swachhta Kendra before using banking apps again.",
+      "source": "csk",
+      "cite": "Cyber Swachhta Kendra - security tools"
+    },
+    {
+      "id": "CIT-FIN-10",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 6,
+      "match": [
+        {"labels": ["financial_fraud/demat"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "cryptocurrency_crime/general", "other_cyber_crime/general"],
+         "when": {"methods_any": ["investment_or_trading"]}}
+      ],
+      "text": "Check the trading or investment platform, broker or adviser against SEBI's list of registered intermediaries before paying anything more. If a REGISTERED broker or depository participant is involved, also file a complaint on SEBI SCORES.",
+      "source": "sebi_intermediaries",
+      "cite": "SEBI - registered intermediaries"
+    },
+    {
+      "id": "CIT-FIN-11",
+      "audience": "citizen",
+      "phase": "follow_up",
+      "priority": 2,
+      "match": [{"labels": ["financial_fraud/demat"]}],
+      "text": "If your complaint is against a SEBI-registered broker, depository participant or other intermediary, register it on SCORES so SEBI tracks the intermediary's response.",
+      "source": "sebi_scores",
+      "cite": "SCORES - SEBI Complaints Redress System"
+    },
+    {
+      "id": "CIT-FIN-12",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["financial_fraud/bec"]}],
+      "text": "If your business was hit, report the incident to CERT-In (incident@cert-in.org.in or 1800-11-4949). Service providers, intermediaries, data centres, companies and government bodies must report identity theft, spoofing and phishing incidents to CERT-In within 6 hours of noticing them.",
+      "source": "certin_directions_2022",
+      "cite": "Direction (ii) and Annexure I (identity theft, spoofing and phishing attacks)"
+    },
+    {
+      "id": "CIT-FIN-13",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [
+        {"labels": ["other_cyber_crime/general", "financial_fraud/vishing", "financial_fraud/upi", "social_media_crime/bullying_stalking_sexting"],
+         "when": {"methods_any": ["loan_app"]}}
+      ],
+      "text": "For a loan app: lending apps of RBI-regulated lenders must not access your contact list, files, media or call logs. Check whether the app appears in the RBI directory of digital lending apps; if it does not, report the app on RBI's Sachet portal, and report harassment or contact-list misuse on 1930 / cybercrime.gov.in with the app name.",
+      "source": "rbi_digital_lending_2025",
+      "cite": "Para 12 (no access to contacts, files, call logs) and para 17 (directory of digital lending apps)"
+    },
+    {
+      "id": "CIT-FIN-14",
+      "audience": "citizen",
+      "phase": "follow_up",
+      "priority": 5,
+      "match": [
+        {"labels": ["other_cyber_crime/general", "financial_fraud/*"], "when": {"methods_any": ["loan_app", "investment_or_trading"]}},
+        {"labels": ["cryptocurrency_crime/general"], "when": {"methods_any": ["investment_or_trading"]}}
+      ],
+      "text": "Report an unregistered lender, or a scheme that collects deposits or promises high returns, on RBI's Sachet portal so regulators can act against the entity.",
+      "source": "rbi_sachet",
+      "cite": "Sachet - report unauthorised entities"
+    },
+    {
+      "id": "CIT-FIN-15",
+      "audience": "citizen",
+      "phase": "follow_up",
+      "priority": 1,
+      "match": [{"labels": ["financial_fraud/upi", "financial_fraud/card_sim_swap", "financial_fraud/internet_banking", "financial_fraud/ewallet", "financial_fraud/vishing", "financial_fraud/bec"]}],
+      "text": "If the bank or wallet company rejects your complaint, does not reply within 30 days, or you are not satisfied with the reply, complain free of cost to the RBI Ombudsman on the RBI Complaint Management System (cms.rbi.org.in).",
+      "source": "rbi_cms",
+      "cite": "Reserve Bank - Integrated Ombudsman Scheme"
+    },
+    {
+      "id": "CC-FIN-01",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 1,
+      "match": [
+        {"labels": ["financial_fraud/*"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud", "social_media_crime/email_crime", "social_media_crime/profile_hacking_identity_theft", "social_media_crime/fake_profile", "hacking/*", "cryptocurrency_crime/general", "online_gambling/general", "other_cyber_crime/general", "sexually_explicit_act/general"],
+         "when": {"money_lost": true}}
+      ],
+      "text": "Raise the ticket on the Citizen Financial Cyber Fraud Reporting and Management System (CFCFRMS) so the hold request reaches the receiving bank or wallet, and follow the layer-wise trail of onward transfers the system returns.",
+      "source": "i4c",
+      "cite": "CFCFRMS"
+    },
+    {
+      "id": "CC-FIN-02",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["financial_fraud/upi", "financial_fraud/card_sim_swap", "financial_fraud/internet_banking", "financial_fraud/ewallet", "financial_fraud/vishing"]}],
+      "text": "Record whether the transaction was unauthorised (victim did not make it) or authorised under deception, and the exact time the victim reported it to the bank. The customer's liability under the RBI circular depends on both, so they must be evidenced, not estimated.",
+      "source": "rbi_liability_2017",
+      "cite": "Paras 6-7 (liability by reporting delay) and Annex (summary of liability)"
+    },
+    {
+      "id": "CC-FIN-03",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [
+        {"labels": ["financial_fraud/*"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud", "other_cyber_crime/general", "online_gambling/general"],
+         "when": {"money_lost": true}}
+      ],
+      "text": "Request from the receiving bank the KYC records and account-opening documents of the beneficiary (mule) account, along with its statement, linked mobile number and device / IP details, and ask for the account to be frozen pending investigation.",
+      "source": "rbi_kyc_md",
+      "cite": "Master Direction - KYC, customer due diligence and record keeping"
+    },
+    {
+      "id": "CC-FIN-04",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [
+        {"labels": ["financial_fraud/card_sim_swap"]},
+        {"labels": ["financial_fraud/upi", "financial_fraud/internet_banking", "financial_fraud/vishing", "social_media_crime/profile_hacking_identity_theft", "hacking/*"],
+         "when": {"methods_any": ["sim_swap"]}}
+      ],
+      "text": "Get from the mobile operator the SIM swap / port-out / duplicate-SIM history of the victim's number and line it up with the transaction times. A SIM swap just before the debits points to OTP interception (ATT&CK Mobile T1451).",
+      "source": "mitre_t1451",
+      "cite": "T1451 SIM Card Swap"
+    },
+    {
+      "id": "CC-FIN-05",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [
+        {"labels": ["financial_fraud/vishing", "social_media_crime/cheating_by_impersonation"],
+         "when": {"methods_any": ["impersonation"]}}
+      ],
+      "text": "For 'digital arrest' or agency-impersonation calls: send the caller numbers, video-call IDs (Skype, WhatsApp) and receiving accounts to I4C for blocking. I4C coordinates blocking of such IDs, SIM cards, handsets and mule accounts.",
+      "source": "pib_digital_arrest",
+      "cite": "MHA alert on 'Digital Arrest' (14 May 2024): I4C blocking of IDs, SIMs, devices, mule accounts"
+    },
+    {
+      "id": "CC-FIN-06",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 6,
+      "match": [{"labels": ["financial_fraud/bec"]}],
+      "text": "For business email compromise: get the email headers of the payment request, check for look-alike sender domains and for mailbox rules that forward or hide mail (ATT&CK T1114 Email Collection), and ask the company's bank to recall the transfer.",
+      "source": "mitre_t1114",
+      "cite": "T1114 Email Collection (incl. T1114.003 Email Forwarding Rule)"
+    },
+    {
+      "id": "CC-FIN-07",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 7,
+      "match": [
+        {"labels": ["other_cyber_crime/general", "financial_fraud/vishing", "financial_fraud/upi"],
+         "when": {"methods_any": ["loan_app"]}}
+      ],
+      "text": "For a loan-app case: check whether the app is in the RBI directory of digital lending apps and which regulated lender it is tied to. Access to the borrower's contacts, files or call logs breaks para 12 of the RBI Digital Lending Directions, 2025; record the app name, package ID and the lender for the regulator.",
+      "source": "rbi_digital_lending_2025",
+      "cite": "Para 12 and para 17"
+    },
+    {
+      "id": "CC-FIN-08",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 8,
+      "match": [{"labels": ["financial_fraud/demat"]}],
+      "text": "Check the broker, adviser or platform against SEBI's list of registered intermediaries. For a registered intermediary, ask it and its depository for the account and transaction records; for an unregistered one, record it as an unregistered entity in the case.",
+      "source": "sebi_intermediaries",
+      "cite": "SEBI - registered intermediaries"
+    },
+    {
+      "id": "CC-FIN-09",
+      "audience": "cyber_cell",
+      "phase": "follow_up",
+      "priority": 9,
+      "match": [
+        {"labels": ["financial_fraud/*"]},
+        {"labels": ["social_media_crime/cheating_by_impersonation", "social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud", "cryptocurrency_crime/general", "online_gambling/general", "other_cyber_crime/general"],
+         "when": {"money_lost": true}}
+      ],
+      "text": "Tag the case with MITRE ATT&CK T1657 Financial Theft (and T1566 Phishing if a link, message or email started it) so linked cases can be grouped in analytics.",
+      "source": "mitre_t1657",
+      "cite": "T1657 Financial Theft"
+    }
+  ]
+}

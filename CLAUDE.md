@@ -48,7 +48,7 @@ reported on all test rows and excluding boilerplate, with and without `other_cyb
 **C=2 0.3177 (winner)** · C=4 0.3148 · C=8 0.3113. Final run (`run2.log`, `baseline_report.txt`, `tfidf_lr.joblib`) TEST once:
 majority macro-F1 0.013 (acc 23.7%) · **TF-IDF+LogReg macro-F1 0.301 all / 0.322 no-other / 0.298 no-boiler / 0.318 both, acc 46.2%**.
 Per-class: best card_sim_swap 0.69, internet_banking 0.61, upi 0.60; zero F1 cyber_terrorism + cyber_trafficking; vishing only 0.315.
-**C7 step 6 code DONE (2026-12-06, not committed yet):** `app/taxonomy.py` (29 ids + hand-written descriptions),
+**C7 step 6 code DONE (2026-12-06, committed d3f12fb 2026-12-07):** `app/taxonomy.py` (29 ids + hand-written descriptions),
 `app/services/{llm,classify,shortlist,extract,identifiers}.py`, `app/schemas/facts.py`, 22 pytest tests (`tests/`),
 `scripts/eval_c7.py`, `scripts/eval_facts.py`. Ollama `format=` JSON schema with enum labels → 0% invalid labels.
 Lesson: schema fields must all be `required` and described in the prompt (Ollama's model never sees the schema text).
@@ -56,8 +56,21 @@ VAL results, llama3.2 3B, 627 stratified rows (min 10/class), macro-F1 vs TF-IDF
 flat 0.162 · two_step 0.173 · **shortlist k=5 0.195** (best LLM) — all far below TF-IDF. TF-IDF recall@5 = 79%.
 LLM over-predicts vishing / cheating_by_impersonation (reads semantics; labels follow payment-channel conventions).
 Fact form: works after the fix; grounding guards (platform in text, recency needs a time word, identifier-kind keywords).
-**RESUME HERE: user hand-labels `data/i4c_cyberguard/c7/facts_gold.csv` (100 val rows) → `eval_facts.py score`;
-decide the classifier design (TF-IDF labels + LLM facts/reason, or few-shot/kNN shortlist, or larger model in C3).**
+DEFERRED (user: "evaluation later"): hand-label `data/i4c_cyberguard/c7/facts_gold.csv` (0/100 done) → `eval_facts.py score`.
+Working classifier design until then: TF-IDF picks the label, LLM fills the fact form + reason.
+**C8 step 7 DONE (2026-12-07, written by Claude at the user's request):** `app/data/playbooks/` = `sources.json`
+(34 official sources, each with verified_on + verified_how) + `common`, `financial_fraud`, `social_media_crime`, `hacking`,
+`other_crimes`, `sexual_content` .json (79 steps). `app/schemas/playbook.py`, `app/services/playbooks.py`
+(`plan(label, facts)` → citizen / cyber_cell steps by phase immediate/within_24h/follow_up; match by label pattern +
+`when` on the fact form; unknown fact = shown as conditional, explicit false = removed), `tests/test_playbooks.py`
+(112 tests: every label has definite steps for both audiences, every step cited, no bank steps when money_lost=false,
+CSAM gets "do not screenshot" not "keep screenshots"), `scripts/playbook_report.py coverage|show|urls`.
+Fixed Phase 1 bugs: `generic` tag on every case, money `always` steps on non-financial cases, keyword matching,
+wrong citations (KYC/credit-report/awareness steps pointed at the 2017 liability circular; Id=12032 is Digital Payment
+Security Controls, not lending; 2022 lending guidelines repealed by Digital Lending Directions 2025 Id=12848).
+IT Rules 3(2)(b) removal limit is now 2 hours (from 24 h, in force 20 Feb 2026, PIB PRID=2245026).
+Manual browser check still needed: npci_udrm (403 to bots), it_act + bns (India Code timeouts).
+**RESUME HERE: step 8 C6 hybrid retrieval (BM25 + vector → RRF → rerank, index from TRAIN rows only).**
 In the paper, report the full C grid from run.log (C chosen on val only).
 1. C1 finish: 4 baselines (majority class + TF-IDF/LogReg, macro-F1) · 5 commit
 2. Week 1 local: 6 C7 labels+fact form · 7 C8 playbooks · 8 C6 hybrid retrieval (train-only index) · 9 C5 router · 10 C4 PII ·

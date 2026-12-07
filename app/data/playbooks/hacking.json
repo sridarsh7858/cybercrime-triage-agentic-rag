@@ -1,0 +1,137 @@
+{
+  "playbook": "Hacking, data breach, tampering, defacement and ransomware",
+  "revision": "2026-12-07",
+  "description": "Steps for the 4 hacking sub-categories and ransomware. Organisation-only obligations (CERT-In 6-hour reporting) are worded 'if you are a company / organisation' because the complaint may come from an individual.",
+  "steps": [
+    {
+      "id": "CIT-HAK-01",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 3,
+      "match": [{"labels": ["hacking/unauthorised_access_data_breach", "hacking/email_hacking", "hacking/damage_tampering"]}],
+      "text": "From a clean device, change the passwords of the affected accounts (and anywhere the same password was used), turn on two-step verification and sign out of all other sessions. Scan your devices with the free tools from the Cyber Swachhta Kendra.",
+      "source": "csk",
+      "cite": "Cyber Swachhta Kendra - security best practices and tools"
+    },
+    {
+      "id": "CIT-HAK-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 4,
+      "match": [{"labels": ["hacking/email_hacking"]}],
+      "text": "In the email settings, remove any forwarding address, filter or rule you did not create, and check the recovery phone number and email. Attackers often add a hidden rule that keeps copying your mail to them after you change the password.",
+      "source": "mitre_t1114",
+      "cite": "T1114.003 Email Forwarding Rule"
+    },
+    {
+      "id": "CIT-HAK-03",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["hacking/*", "ransomware/general"]}],
+      "text": "If you are a company, government body, service provider or data centre: report the incident to CERT-In (incident@cert-in.org.in, phone 1800-11-4949) within 6 hours of noticing it. Unauthorised access, data breaches and leaks, website defacement and malware such as ransomware are all reportable incidents.",
+      "source": "certin_directions_2022",
+      "cite": "Direction (ii) and Annexure I"
+    },
+    {
+      "id": "CIT-HAK-04",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 1,
+      "match": [{"labels": ["ransomware/general"]}],
+      "text": "Disconnect the infected computer from the network and the internet at once (unplug the cable, turn off Wi-Fi) so the ransomware cannot reach other machines or backups. Do not delete the ransom note or the encrypted files: they are evidence.",
+      "source": "certin_ransomware_2024",
+      "cite": "India Ransomware Report 2024 - response recommendations"
+    },
+    {
+      "id": "CIT-HAK-05",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["ransomware/general"]}],
+      "text": "Restore from an offline or offsite backup only after the infected system has been cleaned or rebuilt, and change all passwords used on that network.",
+      "source": "certin_ransomware_2024",
+      "cite": "India Ransomware Report 2024 - response recommendations"
+    },
+    {
+      "id": "CIT-HAK-06",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 6,
+      "match": [{"labels": ["hacking/unauthorised_access_data_breach"]}],
+      "text": "If your personal data was leaked, expect follow-up phishing calls and messages that quote your real details. Do not share OTPs or click links in them, and report such calls or messages on Chakshu (Sanchar Saathi).",
+      "source": "sanchar_saathi",
+      "cite": "Sanchar Saathi - Chakshu"
+    },
+    {
+      "id": "CC-HAK-01",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["hacking/*", "ransomware/general"]}],
+      "text": "Ask the affected organisation to preserve its system, firewall, VPN and access logs at once. Under the CERT-In Directions, entities must keep ICT logs for 180 days within India and synchronise clocks to NIC / NPL time servers, so the logs can be correlated into one timeline.",
+      "source": "certin_directions_2022",
+      "cite": "Directions (i) (clock sync) and (iv) (180-day log retention)"
+    },
+    {
+      "id": "CC-HAK-02",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["hacking/unauthorised_access_data_breach", "hacking/email_hacking"]}],
+      "text": "Check the account / system logins for use of valid stolen credentials (ATT&CK T1078 Valid Accounts): new devices, unusual IPs and locations, password or recovery-detail changes. Request login-IP logs from the service provider.",
+      "source": "mitre_t1078",
+      "cite": "T1078 Valid Accounts"
+    },
+    {
+      "id": "CC-HAK-03",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [{"labels": ["hacking/*"]}],
+      "text": "Register under the IT Act: s.43 with s.66 (unauthorised access, damage, data theft), s.65 (tampering with computer source documents) where source code was altered, and s.70 if a notified protected system is involved.",
+      "source": "it_act",
+      "cite": "IT Act, 2000, ss.43, 65, 66, 70"
+    },
+    {
+      "id": "CC-HAK-04",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["hacking/damage_tampering"]}],
+      "text": "Establish what was destroyed or altered and when (ATT&CK T1485 Data Destruction, T1565 Data Manipulation): compare with backups and file hashes, and image the affected systems before they are restored.",
+      "source": "mitre_t1565",
+      "cite": "T1565 Data Manipulation; T1485 Data Destruction"
+    },
+    {
+      "id": "CC-HAK-05",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["hacking/website_defacement"]}],
+      "text": "Capture the defaced page (screenshots, page source, archived copy) and the web-server logs, then identify the entry point (vulnerable plugin, stolen admin credentials). Record as ATT&CK T1491.002 External Defacement.",
+      "source": "mitre_t1491_002",
+      "cite": "T1491.002 External Defacement"
+    },
+    {
+      "id": "CC-HAK-06",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [{"labels": ["ransomware/general"]}],
+      "text": "Collect the ransom note, the ransomware sample or encrypted-file extension, the contact address and any cryptocurrency wallet address, and record the case as ATT&CK T1486 Data Encrypted for Impact. Share these indicators with CERT-In.",
+      "source": "mitre_t1486",
+      "cite": "T1486 Data Encrypted for Impact"
+    },
+    {
+      "id": "CC-HAK-07",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["ransomware/general"]}],
+      "text": "Register under the IT Act s.43 with s.66 (damage to computer system), and BNS s.308 (extortion) for the ransom demand.",
+      "source": "it_act",
+      "cite": "IT Act, 2000, ss.43, 66; BNS, 2023, s.308"
+    }
+  ]
+}

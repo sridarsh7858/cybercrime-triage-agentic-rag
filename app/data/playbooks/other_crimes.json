@@ -1,0 +1,107 @@
+{
+  "playbook": "Cryptocurrency, online gambling, trafficking, terrorism and other cyber crime",
+  "revision": "2026-12-07",
+  "description": "Single-sub-category classes that are not hacking or sexual content. Money steps for crypto / gambling / other come from financial_fraud.json behind money_lost.",
+  "steps": [
+    {
+      "id": "CIT-OTH-01",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["cryptocurrency_crime/general"]}],
+      "text": "Check whether the crypto exchange or app is registered with FIU-IND. Every virtual digital asset service provider serving users in India must register with FIU-IND as a reporting entity under the PMLA, whether it is based in India or abroad. Keep the wallet addresses and transaction hashes for your complaint.",
+      "source": "fiu_vda_2023",
+      "cite": "AML & CFT Guidelines for VDA service providers (10 March 2023) - registration as reporting entity"
+    },
+    {
+      "id": "CIT-OTH-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 5,
+      "match": [{"labels": ["online_gambling/general"]}],
+      "text": "Stop paying into the betting, colour-prediction or money-doubling app or site. The Promotion and Regulation of Online Gaming Act, 2025 bans offering online money games (s.5) and their advertising (s.6), and bars banks and payment systems from processing payments for them (s.7). Report the app or site with its name and link on cybercrime.gov.in.",
+      "source": "online_gaming_act_2025",
+      "cite": "Promotion and Regulation of Online Gaming Act, 2025, ss.5, 6, 7"
+    },
+    {
+      "id": "CIT-OTH-03",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 3,
+      "match": [{"labels": ["cyber_trafficking/general", "cyber_terrorism/general"]}],
+      "text": "Do not contact the people behind the post, listing or message and do not forward the content. Report it on cybercrime.gov.in with the links, profile IDs and screenshots, and go to the nearest police station if anyone is in immediate danger.",
+      "source": "ncrp",
+      "cite": "NCRP - Report Cyber Crime"
+    },
+    {
+      "id": "CIT-OTH-04",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["other_cyber_crime/general"], "when": {"methods_any": ["online_purchase"]}}],
+      "text": "For an online purchase or seller fraud, report the website or seller profile to the platform it was listed on and keep the order details, payment reference and the seller's contact details for your complaint.",
+      "source": "ncrp",
+      "cite": "NCRP - complaint form (incident details and evidence)"
+    },
+    {
+      "id": "CC-OTH-01",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["cryptocurrency_crime/general"]}],
+      "text": "Record the wallet addresses, transaction hashes and exchange accounts involved. Registered VDA service providers are PMLA reporting entities with KYC and record-keeping duties, so request the KYC and transaction records from the exchange(s) where the funds landed.",
+      "source": "fiu_vda_2023",
+      "cite": "AML & CFT Guidelines for VDA service providers - KYC and record keeping"
+    },
+    {
+      "id": "CC-OTH-02",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["online_gambling/general"]}],
+      "text": "Register under the Promotion and Regulation of Online Gaming Act, 2025 (s.9 punishes offering an online money game in breach of s.5). Identify the payment gateways, UPI handles and bank accounts collecting deposits: s.7 bars them from facilitating such payments.",
+      "source": "online_gaming_act_2025",
+      "cite": "Promotion and Regulation of Online Gaming Act, 2025, ss.5, 7, 9"
+    },
+    {
+      "id": "CC-OTH-03",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["cyber_trafficking/general"]}],
+      "text": "Treat as possible trafficking of persons (BNS s.143) and, where a group is involved, organised crime (BNS s.111). Preserve the listings, chats and payment trail, and alert the anti-human-trafficking unit; for drugs, arms or wildlife, the matching special law applies alongside.",
+      "source": "bns",
+      "cite": "BNS, 2023, ss.111, 143"
+    },
+    {
+      "id": "CC-OTH-04",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["cyber_terrorism/general"]}],
+      "text": "Treat as possible cyber terrorism (IT Act s.66F) or a terrorist act (BNS s.113) and escalate immediately to the senior officer / counter-terror unit. If a critical information infrastructure is targeted, the national nodal agency designated under IT Act s.70A must be informed.",
+      "source": "it_act",
+      "cite": "IT Act, 2000, ss.66F, 70A; BNS, 2023, s.113"
+    },
+    {
+      "id": "CC-OTH-05",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["cyber_terrorism/general", "cyber_trafficking/general"]}],
+      "text": "Preserve the content and request subscriber and login-IP records from the platform before seeking removal; blocking of the content by the Central Government can then be requested through the nodal officer under IT Act s.69A.",
+      "source": "it_rules_2021",
+      "cite": "IT Rules, 2021, Rule 3(1)(g), 3(1)(j); IT Act, 2000, s.69A"
+    },
+    {
+      "id": "CC-OTH-06",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [{"labels": ["other_cyber_crime/general"]}],
+      "text": "Re-check the category: 'other cyber crime' is the catch-all. If the facts fit a specific type (UPI, job fraud, loan app, hacking), re-classify the case so the right playbook and analytics apply.",
+      "source": "ncrp",
+      "cite": "NCRP crime categories"
+    }
+  ]
+}

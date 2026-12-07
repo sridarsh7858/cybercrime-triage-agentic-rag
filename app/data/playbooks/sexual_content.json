@@ -1,0 +1,137 @@
+{
+  "playbook": "Sexual content crimes: obscene material, sexually explicit acts (incl. sextortion / NCII), CSAM, rape content",
+  "revision": "2026-12-07",
+  "description": "The common 'keep screenshots' and 'file on NCRP' steps are EXCLUDED for these classes and replaced here: for CSAM and rape content the victim / witness must NOT keep or forward copies, and NCRP has a dedicated women/child reporting path.",
+  "steps": [
+    {
+      "id": "CIT-SEX-01",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 1,
+      "match": [{"labels": ["csam/general", "rape_gang_rape_content/general", "sexually_obscene_material/general", "sexually_explicit_act/general"]}],
+      "text": "Report it on cybercrime.gov.in under 'Report Women/Child Related Crime'. This section of the portal is for sexual content crimes, and a complaint about child sexual abuse material or rape content can be filed without giving your name.",
+      "source": "ncrp",
+      "cite": "NCRP - Report Women/Child Related Crime (anonymous option)"
+    },
+    {
+      "id": "CIT-SEX-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["csam/general", "rape_gang_rape_content/general", "sexually_obscene_material/general"]}],
+      "text": "Do not download, screenshot, save, forward or share the material, not even to report it or to warn others. Note only the link (URL), the platform and the account name, and give those in the complaint. Storing, possessing or failing to report sexual material involving a child is itself an offence under POCSO s.15, and transmitting such material is punishable under IT Act s.67B.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "POCSO Act, 2012, s.15; IT Act, 2000, ss.67, 67A, 67B"
+    },
+    {
+      "id": "CIT-SEX-03",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 3,
+      "match": [{"labels": ["sexually_explicit_act/general", "rape_gang_rape_content/general"]}],
+      "text": "Ask the platform to take the images or video down. Under Rule 3(2)(b) of the IT Rules, 2021, you or anyone on your behalf can complain about content that shows you nude, in a sexual act, or in morphed images, and the platform must remove or disable it within 2 hours of the complaint.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "IT Rules, 2021, Rule 3(2)(b) (2 hours, in force 20 Feb 2026)"
+    },
+    {
+      "id": "CIT-SEX-04",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 4,
+      "match": [{"labels": ["sexually_explicit_act/general"]}],
+      "text": "If someone is threatening to share intimate images or a recorded video call unless you pay (sextortion), report the blackmail at once on 1930 or cybercrime.gov.in, as the Ministry of Home Affairs advises for blackmail and extortion by cyber criminals. Keep the threatening messages and the account details as evidence.",
+      "source": "pib_digital_arrest",
+      "cite": "MHA alert on 'Blackmail' and 'Digital Arrest' (14 May 2024)"
+    },
+    {
+      "id": "CIT-SEX-05",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 5,
+      "match": [{"labels": ["csam/general"]}],
+      "text": "If a child is being abused or targeted, you can also report it to the National Commission for Protection of Child Rights through the POCSO e-Box on ncpcr.gov.in. It can be used for online sexual abuse, cyberbullying, morphed images and child sexual material.",
+      "source": "ncpcr",
+      "cite": "NCPCR - POCSO e-Box"
+    },
+    {
+      "id": "CIT-SEX-06",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 6,
+      "match": [{"labels": ["sexually_explicit_act/general", "rape_gang_rape_content/general"]}],
+      "text": "If you are a woman, you can also complain to the National Commission for Women through its online complaint portal.",
+      "source": "ncw",
+      "cite": "NCW - Register Online Complaints"
+    },
+    {
+      "id": "CIT-SEX-07",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 7,
+      "match": [{"labels": ["sexually_explicit_act/general"]}],
+      "text": "Keep the evidence that is about YOU and the offender: the threatening messages, the profile or number used, the links where the content appeared, payment requests, and dates and times. Do not send anything further to the offender.",
+      "source": "ncrp",
+      "cite": "NCRP - complaint form (incident details and evidence)"
+    },
+    {
+      "id": "CC-SEX-01",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 1,
+      "match": [{"labels": ["csam/general"]}],
+      "text": "Register under POCSO s.13-15 (use of a child for pornographic purposes; storage or possession, including failing to report) and IT Act s.67B. Treat as priority: identify whether the child is known and still at risk.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "POCSO Act, 2012, ss.13, 14, 15; IT Act, 2000, s.67B"
+    },
+    {
+      "id": "CC-SEX-02",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["csam/general", "rape_gang_rape_content/general", "sexually_explicit_act/general", "sexually_obscene_material/general"]}],
+      "text": "Send the platform a takedown request and a request to preserve subscriber, upload and login-IP records. For intimate or morphed images of an identified person, Rule 3(2)(b) of the IT Rules, 2021 requires removal within 2 hours of a complaint, so ask for preservation of the records in the same request.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "IT Rules, 2021, Rule 3(2)(b)"
+    },
+    {
+      "id": "CC-SEX-03",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["csam/general", "rape_gang_rape_content/general"]}],
+      "text": "Keep exposure to the material to the minimum: secure the copies as evidence only, hash them, never re-share them outside the investigation, and do not disclose the victim's identity. Publishing the identity of a victim of rape or sexual assault is an offence under BNS s.72.",
+      "source": "bns",
+      "cite": "BNS, 2023, s.72"
+    },
+    {
+      "id": "CC-SEX-04",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["sexually_explicit_act/general"]}],
+      "text": "Assess the offences: IT Act s.66E (capturing or publishing private images without consent) and s.67A (sexually explicit material), BNS s.77 (voyeurism) and s.308 (extortion) where money or more images were demanded.",
+      "source": "it_act",
+      "cite": "IT Act, 2000, ss.66E, 67A; BNS, 2023, ss.77, 308"
+    },
+    {
+      "id": "CC-SEX-05",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["sexually_obscene_material/general"]}],
+      "text": "Assess under IT Act s.67 (publishing or transmitting obscene material) and BNS s.294 (circulating obscene material, including in electronic form); use s.295 where the material was shown or sent to a child.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "IT Act, 2000, s.67; BNS, 2023, ss.294, 295"
+    },
+    {
+      "id": "CC-SEX-06",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [{"labels": ["rape_gang_rape_content/general"]}],
+      "text": "Register under IT Act s.67A (sexually explicit act) and link the content to the underlying sexual offence case; identify the uploader and every account that re-shared it.",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "IT Act, 2000, s.67A"
+    }
+  ]
+}

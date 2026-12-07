@@ -1,0 +1,243 @@
+{
+  "description": "Every source a playbook step may cite. Steps refer to these by key. verified_how: page_text = page fetched and the supporting text read; page_title = page fetched, identity confirmed; search_listing = listed on the official site by search, page not fetchable by script (check once in a browser). Re-check with: python scripts/playbook_report.py urls",
+  "sources": {
+    "ncrp": {
+      "authority": "Indian Cyber Crime Coordination Centre (I4C), Ministry of Home Affairs",
+      "title": "National Cyber Crime Reporting Portal (NCRP) and 1930 helpline",
+      "url": "https://cybercrime.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "i4c": {
+      "authority": "Indian Cyber Crime Coordination Centre (I4C), Ministry of Home Affairs",
+      "title": "I4C, including the Citizen Financial Cyber Fraud Reporting and Management System (CFCFRMS)",
+      "url": "https://i4c.mha.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "pib_digital_arrest": {
+      "authority": "Ministry of Home Affairs (Press Information Bureau)",
+      "title": "Alert against incidents of 'Blackmail' and 'Digital Arrest' by cyber criminals impersonating State/UT Police, NCB, CBI, RBI and other Law Enforcement Agencies (14 May 2024)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2020570",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_text"
+    },
+    "rbi_liability_2017": {
+      "authority": "Reserve Bank of India",
+      "title": "Customer Protection - Limiting Liability of Customers in Unauthorised Electronic Banking Transactions, RBI/2017-18/15 DBR.No.Leg.BC.78/09.07.005/2017-18 (6 July 2017)",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_text"
+    },
+    "rbi_kyc_md": {
+      "authority": "Reserve Bank of India",
+      "title": "Master Direction - Know Your Customer (KYC) Direction, 2016 (updated 14 August 2025)",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_text"
+    },
+    "rbi_digital_lending_2025": {
+      "authority": "Reserve Bank of India",
+      "title": "Reserve Bank of India (Digital Lending) Directions, 2025, RBI/2025-26/36 (8 May 2025)",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12848",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_text"
+    },
+    "rbi_cms": {
+      "authority": "Reserve Bank of India",
+      "title": "Reserve Bank - Integrated Ombudsman Scheme, Complaint Management System (CMS)",
+      "url": "https://cms.rbi.org.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "rbi_sachet": {
+      "authority": "Reserve Bank of India",
+      "title": "Sachet portal - report unauthorised deposit-taking and lending entities",
+      "url": "https://sachet.rbi.org.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "npci_udrm": {
+      "authority": "National Payments Corporation of India",
+      "title": "UPI Dispute Redressal Mechanism",
+      "url": "https://www.npci.org.in/what-we-do/upi/dispute-redressal-mechanism",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "sebi_intermediaries": {
+      "authority": "Securities and Exchange Board of India",
+      "title": "SEBI list of registered intermediaries",
+      "url": "https://www.sebi.gov.in/intermediaries.html",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "sebi_scores": {
+      "authority": "Securities and Exchange Board of India",
+      "title": "SCORES - SEBI Complaints Redress System",
+      "url": "https://scores.sebi.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "sanchar_saathi": {
+      "authority": "Department of Telecommunications, Government of India",
+      "title": "Sanchar Saathi portal (Chakshu - report suspected fraud communication; Know your mobile connections)",
+      "url": "https://sancharsaathi.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "certin_directions_2022": {
+      "authority": "Indian Computer Emergency Response Team (CERT-In), MeitY",
+      "title": "CERT-In Directions under sub-section (6) of section 70B of the IT Act, 2000, No. 20(3)/2022-CERT-In (28 April 2022)",
+      "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "certin_irform": {
+      "authority": "Indian Computer Emergency Response Team (CERT-In), MeitY",
+      "title": "CERT-In Incident Reporting Form",
+      "url": "https://www.cert-in.org.in/PDF/certinirform.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "certin_ransomware_2024": {
+      "authority": "Indian Computer Emergency Response Team (CERT-In), MeitY",
+      "title": "India Ransomware Report 2024",
+      "url": "https://www.cert-in.org.in/PDF/RANSOMWARE_Report_2024.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "csk": {
+      "authority": "Indian Computer Emergency Response Team (CERT-In), MeitY",
+      "title": "Cyber Swachhta Kendra - Botnet Cleaning and Malware Analysis Centre (free security tools and best practices)",
+      "url": "https://www.csk.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "it_rules_2021": {
+      "authority": "Ministry of Electronics and Information Technology",
+      "title": "Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 (consolidated, updated 28.10.2022)",
+      "url": "https://www.meity.gov.in/static/uploads/2024/02/IT-Intermediary-Rules-2021-updated-on-28.10.2022.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "pib_online_sexual_offences_2026": {
+      "authority": "Ministry of Women and Child Development (Press Information Bureau)",
+      "title": "POCSO Act, 2012 provides for safeguarding children against sexual offences, including online sexual abuse (25 March 2026) - covers POCSO ss.12-15, IT Act ss.67/67A/67B, BNS ss.294/295 and IT Rules 2021 Rule 3(2)(b) (2-hour removal since 20 Feb 2026)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2245026",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_text"
+    },
+    "gac": {
+      "authority": "Ministry of Electronics and Information Technology",
+      "title": "Grievance Appellate Committee (GAC) - appeals against decisions of platform grievance officers",
+      "url": "https://gac.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "it_act": {
+      "authority": "Ministry of Electronics and Information Technology (India Code)",
+      "title": "The Information Technology Act, 2000 (Act No. 21 of 2000)",
+      "url": "https://www.indiacode.nic.in/bitstream/123456789/1999/1/A2000-21%20(1).pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "bns": {
+      "authority": "Ministry of Home Affairs (India Code)",
+      "title": "The Bharatiya Nyaya Sanhita, 2023 (Act No. 45 of 2023)",
+      "url": "https://www.indiacode.nic.in/bitstream/123456789/20062/1/a202345.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "bsa": {
+      "authority": "Ministry of Home Affairs",
+      "title": "The Bharatiya Sakshya Adhiniyam, 2023 (Act No. 47 of 2023)",
+      "url": "https://www.mha.gov.in/files/documents/250882_english_01042024_0.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "ncpcr": {
+      "authority": "National Commission for Protection of Child Rights",
+      "title": "NCPCR - POCSO e-Box for reporting sexual offences against children",
+      "url": "https://www.ncpcr.gov.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "ncw": {
+      "authority": "National Commission for Women",
+      "title": "NCW - Register Online Complaints",
+      "url": "https://ncwapps.nic.in/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "online_gaming_act_2025": {
+      "authority": "Ministry of Electronics and Information Technology",
+      "title": "The Promotion and Regulation of Online Gaming Act, 2025 (Act No. 32 of 2025) and its corrigenda",
+      "url": "https://www.meity.gov.in/documents/act-and-policies/promotion-and-regulation-of-online-gaming-act-2025-and-its-corrigenda-kTMxQjMtQWa",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "fiu_vda_2023": {
+      "authority": "Financial Intelligence Unit - India (FIU-IND), Ministry of Finance",
+      "title": "AML & CFT Guidelines for Reporting Entities providing services related to Virtual Digital Assets (10 March 2023)",
+      "url": "https://fiuindia.gov.in/pdfs/AML_legislation/AMLCFTguidelines10032023.pdf",
+      "verified_on": "2026-12-07",
+      "verified_how": "search_listing"
+    },
+    "mitre_t1657": {
+      "authority": "MITRE ATT&CK",
+      "title": "Financial Theft, Technique T1657 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1657/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1566": {
+      "authority": "MITRE ATT&CK",
+      "title": "Phishing, Technique T1566 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1566/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1078": {
+      "authority": "MITRE ATT&CK",
+      "title": "Valid Accounts, Technique T1078 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1114": {
+      "authority": "MITRE ATT&CK",
+      "title": "Email Collection, Technique T1114 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1114/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1451": {
+      "authority": "MITRE ATT&CK",
+      "title": "SIM Card Swap, Technique T1451 - Mobile",
+      "url": "https://attack.mitre.org/techniques/T1451/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1486": {
+      "authority": "MITRE ATT&CK",
+      "title": "Data Encrypted for Impact, Technique T1486 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1486/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1565": {
+      "authority": "MITRE ATT&CK",
+      "title": "Data Manipulation, Technique T1565 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1565/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    },
+    "mitre_t1491_002": {
+      "authority": "MITRE ATT&CK",
+      "title": "Defacement: External Defacement, Sub-technique T1491.002 - Enterprise",
+      "url": "https://attack.mitre.org/techniques/T1491/002/",
+      "verified_on": "2026-12-07",
+      "verified_how": "page_title"
+    }
+  }
+}

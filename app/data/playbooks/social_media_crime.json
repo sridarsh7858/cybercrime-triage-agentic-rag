@@ -1,0 +1,161 @@
+{
+  "playbook": "Social media, messaging and email crimes",
+  "revision": "2026-12-07",
+  "description": "Non-financial steps for the 8 social_media_crime sub-categories. Money steps for job / matrimonial / impersonation fraud come from financial_fraud.json behind money_lost. New in Phase 2 (Phase 1 had none).",
+  "steps": [
+    {
+      "id": "CIT-SOC-01",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 5,
+      "match": [{"labels": ["social_media_crime/*"]}],
+      "text": "Report the account, post, message or email to the platform itself (Report option, or the platform's grievance officer) and keep the complaint or ticket number. Under the IT Rules, 2021 every intermediary must publish a grievance officer and act on user complaints within fixed time limits.",
+      "source": "it_rules_2021",
+      "cite": "IT Rules, 2021, Rule 3(2) (grievance redressal mechanism of intermediary)"
+    },
+    {
+      "id": "CIT-SOC-02",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 4,
+      "match": [{"labels": ["social_media_crime/fake_profile", "social_media_crime/profile_hacking_identity_theft"]}],
+      "text": "If a profile impersonates you or uses your photos (including morphed images), you, or someone on your behalf, can complain to the platform under Rule 3(2)(b) of the IT Rules, 2021. The platform must remove or disable such impersonation content within 2 hours of the complaint (the limit was cut from 24 hours on 20 February 2026).",
+      "source": "pib_online_sexual_offences_2026",
+      "cite": "IT Rules, 2021, Rule 3(2)(b), as amended in force 20 Feb 2026"
+    },
+    {
+      "id": "CIT-SOC-03",
+      "audience": "citizen",
+      "phase": "follow_up",
+      "priority": 3,
+      "match": [{"labels": ["social_media_crime/*", "sexually_explicit_act/general", "sexually_obscene_material/general"]}],
+      "text": "If the platform's grievance officer rejects your complaint or does not act, you can appeal to the Grievance Appellate Committee (gac.gov.in), set up by MeitY to hear appeals against platform decisions.",
+      "source": "gac",
+      "cite": "Grievance Appellate Committee (IT Rules, 2021, Rule 3A)"
+    },
+    {
+      "id": "CIT-SOC-04",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 3,
+      "match": [
+        {"labels": ["social_media_crime/profile_hacking_identity_theft"]},
+        {"labels": ["social_media_crime/fake_profile", "social_media_crime/email_crime"], "when": {"methods_any": ["account_hacked", "link_clicked"]}}
+      ],
+      "text": "Recover and secure the account from a clean device: change the password (and on every site where you reused it), turn on two-step verification, log out all other sessions, and check the recovery phone number and email. Scan your phone or computer with the free tools from the Cyber Swachhta Kendra.",
+      "source": "csk",
+      "cite": "Cyber Swachhta Kendra - security best practices and tools"
+    },
+    {
+      "id": "CIT-SOC-05",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 6,
+      "match": [{"labels": ["social_media_crime/profile_hacking_identity_theft"]}],
+      "text": "If your ID documents or phone number may have been misused, check 'Know your mobile connections' on Sanchar Saathi for SIM cards issued in your name and report any that are not yours.",
+      "source": "sanchar_saathi",
+      "cite": "Sanchar Saathi - Know your mobile connections"
+    },
+    {
+      "id": "CIT-SOC-06",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 7,
+      "match": [{"labels": ["social_media_crime/bullying_stalking_sexting", "social_media_crime/matrimonial_fraud", "social_media_crime/fake_profile"]}],
+      "text": "If you are a woman, you can also file a complaint with the National Commission for Women through its online complaint portal, in addition to the police complaint.",
+      "source": "ncw",
+      "cite": "NCW - Register Online Complaints"
+    },
+    {
+      "id": "CIT-SOC-07",
+      "audience": "citizen",
+      "phase": "immediate",
+      "priority": 6,
+      "match": [{"labels": ["social_media_crime/provocative_speech"]}],
+      "text": "Do not forward, share or reply to the post, even to criticise it: circulating it spreads it further. Report the post to the platform and on cybercrime.gov.in with its link and a screenshot.",
+      "source": "ncrp",
+      "cite": "NCRP - Report Cyber Crime"
+    },
+    {
+      "id": "CIT-SOC-08",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 8,
+      "match": [{"labels": ["social_media_crime/email_crime"]}],
+      "text": "Report the phishing or threatening email to CERT-In (incident@cert-in.org.in) with the full email headers. CERT-In accepts incident reports from individuals as well as organisations on its incident reporting form.",
+      "source": "certin_irform",
+      "cite": "CERT-In Incident Reporting Form"
+    },
+    {
+      "id": "CIT-SOC-09",
+      "audience": "citizen",
+      "phase": "within_24h",
+      "priority": 9,
+      "match": [{"labels": ["social_media_crime/job_fraud", "social_media_crime/cheating_by_impersonation", "social_media_crime/matrimonial_fraud"],
+                 "when": {"contact_channel_any": ["phone_call", "sms", "whatsapp"]}}],
+      "text": "Report the number or WhatsApp account that contacted you on Chakshu (Sanchar Saathi) so the Department of Telecommunications can act against it. Any money lost must still be reported on 1930 / cybercrime.gov.in.",
+      "source": "sanchar_saathi",
+      "cite": "Sanchar Saathi - Chakshu"
+    },
+    {
+      "id": "CC-SOC-01",
+      "audience": "cyber_cell",
+      "phase": "immediate",
+      "priority": 2,
+      "match": [{"labels": ["social_media_crime/*"]}],
+      "text": "Capture the profile / post / message URLs, user IDs and timestamps before the content is removed, and send the platform a request to preserve and produce the subscriber, login-IP and content records. Intermediaries must retain such information and provide it to authorised agencies on lawful order under the IT Rules, 2021.",
+      "source": "it_rules_2021",
+      "cite": "IT Rules, 2021, Rule 3(1)(g) (retention after removal) and Rule 3(1)(j) (information to authorised agencies)"
+    },
+    {
+      "id": "CC-SOC-02",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["social_media_crime/fake_profile", "social_media_crime/profile_hacking_identity_theft", "social_media_crime/cheating_by_impersonation"]}],
+      "text": "Register the case under the IT Act: s.66C (identity theft: fraudulent use of password or unique identification) and s.66D (cheating by personation using a computer resource), with BNS s.319 (cheating by personation) where money was obtained.",
+      "source": "it_act",
+      "cite": "IT Act, 2000, ss.66C, 66D; BNS, 2023, s.319"
+    },
+    {
+      "id": "CC-SOC-03",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["social_media_crime/bullying_stalking_sexting"]}],
+      "text": "Assess the offences: BNS s.78 (stalking, including monitoring a woman's use of the internet or email), s.75 (sexual harassment), s.351 (criminal intimidation) and s.356 (defamation), plus IT Act s.67 / 67A if obscene or sexually explicit material was sent.",
+      "source": "bns",
+      "cite": "BNS, 2023, ss.75, 78, 351, 356; IT Act, 2000, ss.67, 67A"
+    },
+    {
+      "id": "CC-SOC-04",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 3,
+      "match": [{"labels": ["social_media_crime/provocative_speech"]}],
+      "text": "Assess the post under BNS s.196 (promoting enmity between groups) and s.197 (imputations prejudicial to national integration). If it must be blocked, route a blocking request through the designated nodal officer for action by the Central Government under IT Act s.69A.",
+      "source": "bns",
+      "cite": "BNS, 2023, ss.196, 197; IT Act, 2000, s.69A"
+    },
+    {
+      "id": "CC-SOC-05",
+      "audience": "cyber_cell",
+      "phase": "within_24h",
+      "priority": 4,
+      "match": [{"labels": ["social_media_crime/email_crime"]}],
+      "text": "Obtain the full email headers, trace the sending infrastructure and any look-alike domain, and record the case as ATT&CK T1566 Phishing. Ask the hosting provider or registrar to take down the phishing domain once evidence is captured.",
+      "source": "mitre_t1566",
+      "cite": "T1566 Phishing"
+    },
+    {
+      "id": "CC-SOC-06",
+      "audience": "cyber_cell",
+      "phase": "follow_up",
+      "priority": 6,
+      "match": [{"labels": ["social_media_crime/job_fraud", "social_media_crime/matrimonial_fraud"]}],
+      "text": "Link the recruiter / profile IDs, phone numbers and receiving accounts to other NCRP complaints: job-task and matrimonial frauds are usually run by groups that reuse the same accounts and numbers across many victims.",
+      "source": "i4c",
+      "cite": "I4C - NCRP case linkage"
+    }
+  ]
+}
