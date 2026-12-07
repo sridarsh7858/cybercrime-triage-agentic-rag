@@ -15,6 +15,11 @@ langchain-core>=0.2.0
 langchain-community>=0.2.0
 langchain-chroma>=0.1.0
 langchain-ollama>=0.1.0
+ollama>=0.6.2
+
+# --- Data / baselines ---
+pandas>=3.1.2
+scikit-learn>=1.9.1
 
 # --- Vector Database Engine ---
 chromadb>=0.5.0
@@ -27,3 +32,6 @@ torchvision
 
 # --- Optional: recording the README preview video (scripts/record_preview.py) ---
 # playwright>=1.45.0
+
+# --- Dev: unit tests (uv: dependency group 'dev') ---
+# pytest>=9.2.0
