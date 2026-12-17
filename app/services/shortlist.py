@@ -53,5 +53,10 @@ class TfidfShortlister:
         p = self.proba([text])[0]
         return [str(self.clf.classes_[i]) for i in np.argsort(-p)[:k]]
 
+    def ranked(self, text: str, k: int = 3) -> list[tuple[str, float]]:
+        """Top-k (label, probability). The app's classifier: label = ranked(text)[0][0]."""
+        p = self.proba([text])[0]
+        return [(str(self.clf.classes_[i]), float(p[i])) for i in np.argsort(-p)[:k]]
+
     def __call__(self, text: str, k: int = 5) -> list[str]:
         return self.top_k(text, k)

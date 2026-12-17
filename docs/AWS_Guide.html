@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AWS Guide for the Cybercrime Triage AI (beginner, step by step)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.4pt; line-height: 1.5; color: #1d2330; }
+  h1 { font-size: 24pt; margin: 0 0 4px; color: #12305a; }
+  h2 { font-size: 15.5pt; color: #12305a; border-bottom: 2px solid #12305a; padding-bottom: 3px; margin-top: 24px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #1f4f8a; margin: 16px 0 6px; page-break-after: avoid; }
+  h4 { font-size: 10.6pt; margin: 10px 0 4px; color: #333; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: #eef2f7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.9pt; background: #f4f6fa; border: 1px solid #d5dbe5; border-radius: 4px; padding: 7px 9px; white-space: pre-wrap; page-break-inside: avoid; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.4pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c9d1dd; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e3eaf4; }
+  tr.total td { font-weight: bold; background: #f2f6fb; }
+  .box  { border-left: 4px solid #1f4f8a; background: #f2f6fb; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .warn { border-left: 4px solid #c47a00; background: #fdf6e8; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .stop { border-left: 4px solid #b3261e; background: #fcefee; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .good { border-left: 4px solid #2f7d3a; background: #eff8f0; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .cost { border-left: 4px solid #6a3fa0; background: #f5f0fb; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .sub { color: #555; font-size: 10pt; }
+  .pb { page-break-before: always; }
+  ul, ol { margin: 4px 0 6px 20px; padding: 0; }
+  li { margin: 2px 0; }
+  .step { border: 1px solid #c9d1dd; border-radius: 6px; padding: 6px 10px 8px; margin: 10px 0; page-break-inside: avoid; }
+  .step .t { font-weight: 600; color: #12305a; }
+  .chk { font-family: "Segoe UI Symbol", sans-serif; }
+  .tag { display: inline-block; font-size: 8.4pt; padding: 0 6px; border-radius: 9px; background: #e3eaf4; color: #12305a; margin-left: 4px; }
+  .tag.free { background: #e3f3e5; color: #1e6a2b; }
+  .tag.paid { background: #f6e9d6; color: #8a5200; }
+  .toc td { border: none; padding: 1px 6px; }
+  .cover { margin-top: 40mm; }
+  .big { font-size: 13pt; }
+  .click { font-weight: 600; }
+  .click::before { content: "\25B8 "; color: #1f4f8a; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+<h1>AWS Guide</h1>
+<p class="big"><b>Putting the Cybercrime Triage AI on Amazon Web Services</b><br>
+A step-by-step guide for a complete AWS beginner</p>
+<p class="sub">Project: Cybercrime Triage AI (Agentic RAG), Phase 2. Written 10 Dec 2026.<br>
+Budget for this project: <b>$40 in total</b> (paid from your AWS credits), covering demos to people and the research-paper results.</p>
+
+<div class="box" style="margin-top:14mm">
+<b>How to use this guide</b>
+<ol>
+<li>Read <b>Part A</b> once (about 15 minutes). It explains what AWS is and every service we use, in plain words.</li>
+<li>Do <b>Part B</b> today. It is about money safety and setup, and it costs nothing.</li>
+<li>Do <b>Part C</b> phase by phase when the app is ready for the cloud. Each step says <i>where to click</i> or <i>what to type</i>, and what you should see.</li>
+<li>Keep <b>Part D</b> (daily habits, demo day, clean-up, troubleshooting) open while you work.</li>
+</ol>
+</div>
+
+<div class="warn"><b>About screenshots and button names:</b> AWS changes its console design from time to time. If a button has a slightly different name than written here, look for the closest match.
+The <i>idea</i> of each step stays the same. If you are stuck, copy the error message (never keys or passwords) and ask.</div>
+
+<h3>Contents</h3>
+<table class="toc">
+<tr><td><b>Part A</b></td><td>Understand AWS</td></tr>
+<tr><td>&nbsp;&nbsp;A1</td><td>AWS in 5 minutes: the ideas you need</td></tr>
+<tr><td>&nbsp;&nbsp;A2</td><td>Our app on AWS: the big picture</td></tr>
+<tr><td>&nbsp;&nbsp;A3</td><td>Every service we use, explained simply</td></tr>
+<tr><td>&nbsp;&nbsp;A4</td><td>The $40 plan: what costs money and how much</td></tr>
+<tr><td><b>Part B</b></td><td>Do today: safety and setup (free)</td></tr>
+<tr><td><b>Part C</b></td><td>Build it on AWS, phase by phase</td></tr>
+<tr><td><b>Part D</b></td><td>Daily habits, demo day, clean-up, troubleshooting, glossary</td></tr>
+</table>
+</div>
+
+<!-- ============================ PART A ============================ -->
+<h2 class="pb">Part A1. AWS in 5 minutes</h2>
+
+<p><b>AWS (Amazon Web Services)</b> rents out computers, storage and AI models over the internet. Instead of buying a server, you use small pieces of Amazon's servers
+and pay only for what you use (often fractions of a cent).</p>
+
+<table>
+<tr><th style="width:24%">Idea</th><th>What it means</th><th style="width:30%">Everyday comparison</th></tr>
+<tr><td><b>Account</b></td><td>Your AWS home. Everything you create lives in it. The bill and the credits belong to it.</td><td>Your bank account</td></tr>
+<tr><td><b>Root user</b></td><td>The email you signed up with. It can do <i>everything</i>, including closing the account. Use it only for billing and emergencies.</td><td>The master key of a house</td></tr>
+<tr><td><b>IAM user</b></td><td>A separate login you create for daily work, with only the permissions it needs.</td><td>A normal key you carry every day</td></tr>
+<tr><td><b>Console</b></td><td>The website where you click to create things (console.aws.amazon.com).</td><td>The app of your bank</td></tr>
+<tr><td><b>CLI</b></td><td>The <code>aws</code> command you type in a terminal to do the same things faster.</td><td>Typing instead of clicking</td></tr>
+<tr><td><b>Region</b></td><td>A group of AWS data centres in one place, e.g. <b>Mumbai = <code>ap-south-1</code></b>. Things you create live in one region. <b>Always check the region in the top-right corner</b>; most "where did my thing go?" problems are a wrong region.</td><td>A branch of the bank in a city</td></tr>
+<tr><td><b>Service</b></td><td>One AWS product, such as Lambda (run code) or S3 (store files). We use about 12.</td><td>One department in a big shop</td></tr>
+<tr><td><b>Resource</b></td><td>One thing you created inside a service: a bucket, a function, a table.</td><td>One item you bought</td></tr>
+<tr><td><b>ARN</b></td><td>The unique "address" of a resource, e.g. <code>arn:aws:s3:::my-bucket</code>.</td><td>A full postal address</td></tr>
+<tr><td><b>IAM role</b></td><td>Permissions given to a <i>service</i> (not a person). Our Lambda gets a role that allows "call Bedrock, read this bucket". <b>No passwords or keys in our code.</b></td><td>A staff badge that opens certain doors</td></tr>
+<tr><td><b>Pay-as-you-go</b></td><td>You pay per request, per GB or per second. When nothing runs, most of our services cost $0.</td><td>A prepaid phone plan</td></tr>
+<tr><td><b>Credits</b></td><td>Free money from AWS that is used <i>before</i> your card. You have $100 (+ up to $100 more from AWS tasks). This project may use <b>$40</b>.</td><td>A gift card</td></tr>
+</table>
+
+<div class="box"><b>Your account plan (check once):</b> new AWS accounts start on a <b>Free plan</b> (credits, limited time) and can upgrade to a <b>Paid plan</b>.
+Look at <span class="click">Billing and Cost Management &rarr; Account plan / Credits</span> to see your plan, credits left and the expiry date.
+If a service ever says it is "not available on the Free plan", upgrading keeps your remaining credits, but after that anything beyond the credits is charged to your card.
+That is why the budget alarms in Part B matter.</div>
+
+<h3>Three golden rules</h3>
+<div class="stop">
+<ol style="margin-bottom:0">
+<li><b>Never put access keys, passwords or secret tokens in code, GitHub, chat or screenshots.</b> The repo is public; bots scan GitHub for AWS keys within minutes.</li>
+<li><b>Set the budget alarm before creating anything that costs money</b> (Part B, step B2).</li>
+<li><b>Delete what you do not use.</b> A forgotten resource keeps costing money every hour. Part D has a clean-up list.</li>
+</ol></div>
+
+<!-- ============================ A2 ============================ -->
+<h2>Part A2. Our app on AWS: the big picture</h2>
+
+<p>On your laptop the app runs as: React frontend + FastAPI backend + LangGraph pipeline + Ollama (Llama) + local files.
+On AWS each piece moves to a managed service:</p>
+
+<svg width="680" height="430" viewBox="0 0 680 430" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#1f4f8a"/></marker></defs>
+  <style>.b{fill:#f2f6fb;stroke:#1f4f8a;stroke-width:1.3;rx:7} .h{fill:#e3eaf4;stroke:#12305a;stroke-width:1.6} .t{font-size:12px;fill:#12305a;font-weight:600} .s{font-size:10.5px;fill:#333} .l{stroke:#1f4f8a;stroke-width:1.4;fill:none;marker-end:url(#a)}</style>
+  <!-- user -->
+  <rect x="10" y="20" width="130" height="52" class="b"/><text x="75" y="42" text-anchor="middle" class="t">Victim / Officer</text><text x="75" y="60" text-anchor="middle" class="s">web browser</text>
+  <!-- cloudfront -->
+  <rect x="190" y="20" width="160" height="52" class="b"/><text x="270" y="40" text-anchor="middle" class="t">CloudFront + S3</text><text x="270" y="58" text-anchor="middle" class="s">the website (React app)</text>
+  <!-- cognito -->
+  <rect x="400" y="20" width="160" height="52" class="b"/><text x="480" y="40" text-anchor="middle" class="t">Cognito</text><text x="480" y="58" text-anchor="middle" class="s">login + roles</text>
+  <!-- api gw -->
+  <rect x="190" y="110" width="160" height="52" class="b"/><text x="270" y="130" text-anchor="middle" class="t">API Gateway</text><text x="270" y="148" text-anchor="middle" class="s">the public API address</text>
+  <!-- lambda -->
+  <rect x="150" y="200" width="240" height="88" class="h" rx="8"/><text x="270" y="222" text-anchor="middle" class="t">Lambda (our Docker image from ECR)</text>
+  <text x="270" y="241" text-anchor="middle" class="s">FastAPI + LangGraph pipeline</text><text x="270" y="257" text-anchor="middle" class="s">fine-tuned classifier (ONNX) + playbooks</text><text x="270" y="273" text-anchor="middle" class="s">BM25 / vector index (loaded from S3)</text>
+  <!-- right side services -->
+  <rect x="450" y="110" width="215" height="44" class="b"/><text x="557" y="129" text-anchor="middle" class="t">Bedrock</text><text x="557" y="145" text-anchor="middle" class="s">Nova LLMs + Titan embeddings</text>
+  <rect x="450" y="164" width="215" height="38" class="b"/><text x="557" y="187" text-anchor="middle" class="t">Comprehend <tspan class="s" font-weight="400">(PII detection)</tspan></text>
+  <rect x="450" y="210" width="215" height="38" class="b"/><text x="557" y="233" text-anchor="middle" class="t">Textract <tspan class="s" font-weight="400">(read screenshots)</tspan></text>
+  <rect x="450" y="256" width="215" height="38" class="b"/><text x="557" y="279" text-anchor="middle" class="t">DynamoDB <tspan class="s" font-weight="400">(cases, links)</tspan></text>
+  <rect x="450" y="302" width="215" height="38" class="b"/><text x="557" y="325" text-anchor="middle" class="t">S3 <tspan class="s" font-weight="400">(index + model files)</tspan></text>
+  <!-- bottom -->
+  <rect x="10" y="330" width="190" height="44" class="b"/><text x="105" y="349" text-anchor="middle" class="t">ECR</text><text x="105" y="365" text-anchor="middle" class="s">stores our Docker image</text>
+  <rect x="215" y="330" width="210" height="44" class="b"/><text x="320" y="349" text-anchor="middle" class="t">CloudWatch</text><text x="320" y="365" text-anchor="middle" class="s">logs, errors, alarms</text>
+  <rect x="10" y="384" width="415" height="38" class="b"/><text x="217" y="407" text-anchor="middle" class="t">IAM + Budgets <tspan class="s" font-weight="400">(permissions and money safety, around everything)</tspan></text>
+  <!-- arrows -->
+  <path d="M140,46 L188,46" class="l"/>
+  <path d="M350,46 L398,46" class="l"/>
+  <path d="M270,72 L270,108" class="l"/>
+  <path d="M270,162 L270,198" class="l"/>
+  <path d="M390,215 L448,135" class="l"/>
+  <path d="M390,230 L448,183" class="l"/>
+  <path d="M390,245 L448,229" class="l"/>
+  <path d="M390,262 L448,273" class="l"/>
+  <path d="M390,278 L448,318" class="l"/>
+  <path d="M105,330 C105,300 150,290 175,288" class="l"/>
+  <path d="M270,288 L300,328" class="l"/>
+</svg>
+
+<h3>What happens when a victim submits a complaint</h3>
+<ol>
+<li>The browser loads the website from <b>CloudFront</b> (files stored in <b>S3</b>). The user logs in with <b>Cognito</b>.</li>
+<li>The website sends the complaint to the <b>API Gateway</b> address.</li>
+<li>API Gateway starts our <b>Lambda</b> function, which runs our Docker image (the same FastAPI + LangGraph code as on your laptop).</li>
+<li>Inside Lambda: PII is masked (<b>Comprehend</b> + regex), the <b>fine-tuned model</b> picks the crime type, the <b>Bedrock</b> LLM fills the fact form,
+the playbooks give the cited steps, similar cases come from the index loaded from <b>S3</b>. Screenshots are read by <b>Textract</b>.</li>
+<li>The case is saved in <b>DynamoDB</b>. Logs go to <b>CloudWatch</b>. The answer goes back to the browser.</li>
+</ol>
+
+<table>
+<tr><th>On your laptop (now)</th><th>On AWS (later)</th></tr>
+<tr><td>Ollama + Llama 3.2</td><td>Bedrock: Nova Micro / Nova Lite (Claude Haiku only for comparison)</td></tr>
+<tr><td>nomic-embed-text (vector search)</td><td>Titan Text Embeddings v2 (index rebuilt once, stored in S3)</td></tr>
+<tr><td>EasyOCR</td><td>Textract</td></tr>
+<tr><td><code>data/cases/cases.jsonl</code></td><td>DynamoDB tables</td></tr>
+<tr><td><code>uvicorn app.main:app</code></td><td>Lambda (container image) + API Gateway</td></tr>
+<tr><td><code>npm run dev</code></td><td>S3 + CloudFront</td></tr>
+<tr><td>No login</td><td>Cognito (citizen / cyber_cell roles)</td></tr>
+<tr><td>HingRoBERTa on the GPU (PyTorch)</td><td>Same model, exported to ONNX int8, on Lambda's CPU</td></tr>
+</table>
+
+<div class="good"><b>Why this design ("serverless"):</b> nothing runs 24/7. Lambda, API Gateway, DynamoDB and Bedrock charge only when a complaint is processed.
+On a day with no demos, the bill is close to $0. This is the cheapest way to host a student project and it is also a good point for the paper (cost per complaint).</div>
+
+<!-- ============================ A3 ============================ -->
+<h2>Part A3. Every service we use, explained simply</h2>
+<p class="sub">Prices are approximate list prices (Dec 2026) to give a feel for size. Always check the service's pricing page before a big run. "Free tier" amounts depend on your account plan.</p>
+
+<h3>1. IAM (Identity and Access Management) <span class="tag free">free</span></h3>
+<p><b>What:</b> who may do what in your account. <b>We use it for:</b> your daily admin login (with MFA), and a <b>role</b> for Lambda that allows exactly the calls our app makes (Bedrock, S3 read, DynamoDB, Comprehend, Textract).
+<b>Key idea:</b> code running on AWS gets permissions from its role, so <b>no keys in code</b>.</p>
+
+<h3>2. Billing, Budgets, Cost Explorer <span class="tag free">free</span></h3>
+<p><b>What:</b> see what you spend and get emails before you overspend. <b>We use it for:</b> a $40 budget with email alerts, and Cost Explorer to see which service costs what.
+<b>Note:</b> billing data can lag by up to about a day, so alarms are a safety net, not a real-time meter.</p>
+
+<h3>3. S3 (Simple Storage Service) <span class="tag paid">cents</span></h3>
+<p><b>What:</b> storage for files ("objects") inside "buckets". <b>We use it for:</b> the built website files, the retrieval index, and model files.
+<b>Cost:</b> about $0.025 per GB per month in Mumbai, plus tiny request fees. Our few GB = well under $1/month.
+<b>Keep "Block all public access" ON:</b> CloudFront will read the website files for the public; the bucket itself stays private.</p>
+
+<h3>4. ECR (Elastic Container Registry) <span class="tag paid">cents</span></h3>
+<p><b>What:</b> a private store for Docker images. <b>We use it for:</b> our API image (code + model + libraries). Lambda pulls the image from here.
+<b>Cost:</b> about $0.10 per GB per month. Delete old images (a "lifecycle rule" can do it automatically).</p>
+
+<h3>5. Lambda <span class="tag free">free tier</span></h3>
+<p><b>What:</b> runs your code only when a request arrives, then stops. You never manage a server.
+<b>We use it for:</b> the whole backend (FastAPI + LangGraph), packaged as a <b>container image</b> (allowed up to 10 GB, our image will be a few GB at most).
+<b>Limits to know:</b> up to 15 minutes per run, up to 10 GB memory, no GPU (that is why the model is exported to ONNX for CPU).
+<b>Cost:</b> charged per request and per "GB-second" of memory-time; the monthly free tier covers about 1 million requests. Our demos and tests will likely stay near $0.
+<b>Cold start:</b> the first request after Lambda was idle loads the image and the model (several seconds). Later requests are fast.</p>
+
+<h3>6. API Gateway (HTTP API) <span class="tag paid">cents</span></h3>
+<p><b>What:</b> gives the Lambda a public web address (URL) and handles CORS and login checks.
+<b>We use it for:</b> <code>https://&lt;id&gt;.execute-api.ap-south-1.amazonaws.com/api/v1/...</code>. <b>Cost:</b> about $1 per million requests. <b>Limit:</b> a request must finish in about 30 seconds.</p>
+
+<h3>7. Bedrock <span class="tag paid">pay per token</span></h3>
+<p><b>What:</b> ready-made AI models (LLMs and embedding models) you call through an API. No GPU to manage.
+<b>We use it for:</b></p>
+<table>
+<tr><th>Model</th><th>Job in our app</th><th>Rough price (per 1 million tokens)</th></tr>
+<tr><td>Amazon <b>Nova Micro</b></td><td>router fallback, fact form, small checks</td><td>about $0.04 input / $0.14 output</td></tr>
+<tr><td>Amazon <b>Nova Lite</b></td><td>officer summary, scam-to-complaint draft</td><td>about $0.06 input / $0.24 output</td></tr>
+<tr><td>Amazon <b>Titan Text Embeddings v2</b></td><td>vector search (embed the index once, then each complaint)</td><td>about $0.02</td></tr>
+<tr><td>Anthropic <b>Claude Haiku</b></td><td>only for the paper's comparison run</td><td>about $1 input / $5 output (much higher, use sparingly)</td></tr>
+</table>
+<p><b>Tokens:</b> about 3/4 of a word. One complaint plus prompt is roughly 1,000 to 2,000 tokens. 1,000 complaints with Nova Lite cost well under $1; with Claude Haiku a few dollars.
+<b>Region note:</b> some models in Mumbai are used through a <b>cross-region inference profile</b>: the model ID gets a prefix like <code>apac.</code> (e.g. <code>apac.amazon.nova-micro-v1:0</code>). Phase C3 shows how to find the right ID.</p>
+
+<h3>8. Comprehend <span class="tag paid">cents</span></h3>
+<p><b>What:</b> ready-made text analysis. <b>We use it for:</b> <code>DetectPiiEntities</code> (finds names, phone numbers, emails, addresses) in our C4 PII masking step, together with our regex for UPI IDs, IFSC and UTR numbers.
+<b>Limit:</b> it works on English (and a few other languages), not Hindi, so Hinglish names may be missed; the regex is the backup.
+<b>Cost:</b> about $0.0001 per 100 characters (minimum 3 units per request), so a complaint costs about $0.0005.</p>
+
+<h3>9. Textract <span class="tag paid">cents</span></h3>
+<p><b>What:</b> reads text from images and PDFs (OCR). <b>We use it for:</b> screenshots of scam messages or payment receipts (replaces EasyOCR in the cloud).
+<b>Cost:</b> about $1.50 per 1,000 pages for plain text detection.</p>
+
+<h3>10. DynamoDB <span class="tag free">free tier</span></h3>
+<p><b>What:</b> a fast database of "items" (like JSON rows) looked up by a key. <b>We use it for:</b> tables <code>cases</code>, <code>questions</code>, <code>pii_maps</code>, <code>identifiers</code> (for linked cases).
+Use <b>on-demand</b> capacity: you pay per read/write, nothing when idle. Our usage = cents.</p>
+
+<h3>11. Cognito <span class="tag free">free tier</span></h3>
+<p><b>What:</b> user sign-up / login with secure tokens. <b>We use it for:</b> two groups, <code>citizen</code> and <code>cyber_cell</code>. Only cyber-cell users can see the officer dashboard and the PII token map.
+API Gateway checks the login token (JWT) before Lambda even runs. Free for small numbers of users.</p>
+
+<h3>12. CloudFront <span class="tag free">free tier</span></h3>
+<p><b>What:</b> a global content delivery network: serves the website fast over HTTPS from locations near the user. <b>We use it for:</b> the React app, reading from the private S3 bucket.</p>
+
+<h3>13. CloudWatch <span class="tag paid">cents</span></h3>
+<p><b>What:</b> logs and metrics for everything. Every <code>print</code>/log from Lambda appears here. <b>We use it for:</b> debugging, latency numbers for the paper, error alarms.
+<b>Tip:</b> set log retention to 14 days, otherwise logs are kept (and billed) forever.</p>
+
+<h3>14. CloudShell <span class="tag free">free</span></h3>
+<p><b>What:</b> a terminal inside the AWS website (the <code>&gt;_</code> icon at the top). The <code>aws</code> command is already installed and logged in as you. <b>Great for beginners:</b> run CLI commands without setting up keys on your laptop.</p>
+
+<h3>Services we deliberately do NOT use</h3>
+<div class="stop">
+<table style="margin:0">
+<tr><th>Service</th><th>Why not</th></tr>
+<tr><td>OpenSearch Serverless</td><td>Has a minimum charge even when idle, roughly hundreds of dollars a month. It would eat the whole budget. Our index is small enough to load from S3.</td></tr>
+<tr><td>SageMaker endpoints</td><td>Run 24/7 and bill every hour. Lambda + ONNX is enough for our model.</td></tr>
+<tr><td>NAT Gateway / putting Lambda in a VPC</td><td>A NAT Gateway costs about $1 a day even unused. Our Lambda does not need a VPC.</td></tr>
+<tr><td>EC2 GPU instances</td><td>Expensive per hour. We train on your RTX 3050 instead.</td></tr>
+<tr><td>ECS / EKS</td><td>More complex and more always-on cost than Lambda for our use.</td></tr>
+</table></div>
+
+<!-- ============================ A4 ============================ -->
+<h2>Part A4. The $40 plan</h2>
+<p>Estimates for the <b>whole project</b> (setup, development, demos to different people, and the research-paper runs).
+Most services cost cents because they only run when used.</p>
+<table>
+<tr><th>What</th><th>Assumption</th><th class="num">Estimate</th></tr>
+<tr><td>Bedrock: development + testing</td><td>a few hundred test calls with Nova</td><td class="num">$1 - 2</td></tr>
+<tr><td>Bedrock: paper headline run (Nova)</td><td>about 1,000 - 2,000 test complaints, Nova Micro + Lite</td><td class="num">$1 - 3</td></tr>
+<tr><td>Bedrock: Claude Haiku comparison</td><td>same 1,000 complaints, once</td><td class="num">$3 - 6</td></tr>
+<tr><td>Titan embeddings</td><td>re-embed the 66,640-case index once (about 7M tokens) + queries</td><td class="num">$0.20 - 0.50</td></tr>
+<tr><td>Comprehend + Textract</td><td>a few thousand complaints, a few hundred screenshots</td><td class="num">$1 - 2</td></tr>
+<tr><td>Lambda + API Gateway</td><td>tests, eval runs and demos</td><td class="num">$0 - 3</td></tr>
+<tr><td>ECR + S3 storage</td><td>a few GB for about 6 months</td><td class="num">$1 - 3</td></tr>
+<tr><td>DynamoDB, Cognito, CloudFront</td><td>small use, mostly free tier</td><td class="num">$0 - 1</td></tr>
+<tr><td>CloudWatch logs</td><td>with 14-day retention</td><td class="num">$0.50 - 1</td></tr>
+<tr class="total"><td>Planned total</td><td></td><td class="num">about $9 - 22</td></tr>
+<tr><td><b>Safety buffer</b></td><td>mistakes, re-runs, extra demos</td><td class="num">up to $40</td></tr>
+</table>
+<div class="cost"><b>Money rules for this project</b>
+<ul style="margin-bottom:0">
+<li>Run experiments and ablations <b>locally on Ollama</b> (free). Use Bedrock only for the final headline numbers and the demo.</li>
+<li>Before any big run, test with <b>10 complaints</b> first, look at the cost in Cost Explorer the next day, then multiply.</li>
+<li>Claude Haiku is about 20 times the price of Nova Lite: use it for the one comparison run only.</li>
+</ul></div>
+
+<!-- ============================ PART B ============================ -->
+<h2 class="pb">Part B. Do today: safety and setup (free)</h2>
+<p>About 45 minutes. Nothing here costs money. Tick each box when done.</p>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B1. Protect the root account with MFA</span>
+<ol>
+<li>Sign in with your sign-up email (root). Top-right: click your account name <span class="click">Security credentials</span>.</li>
+<li><span class="click">Assign MFA device</span> &rarr; name it &rarr; choose <b>Authenticator app</b> (Google Authenticator, Microsoft Authenticator) or a passkey.</li>
+<li>Scan the QR code, type two codes in a row &rarr; <span class="click">Add MFA</span>.</li>
+</ol>
+<p><b>Why:</b> if someone gets your password, they still cannot log in without your phone.</p></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B2. Budget alarm at $40 (most important step)</span>
+<ol>
+<li>Search bar (top) &rarr; type <b>Budgets</b> &rarr; <span class="click">Create budget</span>.</li>
+<li>Choose <b>Customize (advanced)</b> &rarr; <b>Cost budget</b>.</li>
+<li>Name: <code>cybercrime-triage-40</code>. Period: <b>Monthly</b>. Amount: <b>$40</b> (fixed).</li>
+<li>Important: under <b>Budget scope / Advanced options</b>, make sure <b>credits are NOT subtracted</b> (untick "Credits" in the charge types if shown).
+Otherwise the budget sees $0 because credits pay the bill, and it never warns you.</li>
+<li>Add alert thresholds (actual cost): <b>25% ($10)</b>, <b>50% ($20)</b>, <b>80% ($32)</b>, <b>100% ($40)</b>, all emailing you. Add one <b>forecasted</b> alert at 100%.</li>
+<li><span class="click">Create budget</span>. You get a confirmation email.</li>
+</ol>
+<div class="warn" style="margin-bottom:0"><b>Total vs monthly:</b> the $40 is for the whole project, but AWS budgets are per month. So also check the running total yourself every week in
+<span class="click">Billing &rarr; Bills</span> or Cost Explorer (Part D). Optionally create a second, <b>Annual</b> budget of $40 for the same purpose.</div></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B3. Turn on the other free cost alerts</span>
+<ol>
+<li><span class="click">Billing and Cost Management &rarr; Billing preferences</span>: turn on <b>Free Tier usage alerts</b> and <b>CloudWatch billing alerts</b>, with your email.</li>
+<li><span class="click">Cost Anomaly Detection</span> (in Billing): create a monitor for <b>AWS services</b> with an email alert. It emails you when something suddenly costs more than usual.</li>
+</ol></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B4. Create your daily admin user (stop using root)</span>
+<ol>
+<li>Search &rarr; <b>IAM</b> &rarr; <span class="click">Users</span> &rarr; <span class="click">Create user</span>. Name: <code>dev-admin</code>.</li>
+<li>Tick <b>Provide user access to the AWS Management Console</b> &rarr; <b>I want to create an IAM user</b> &rarr; custom password.</li>
+<li>Permissions: <span class="click">Attach policies directly</span> &rarr; tick <b>AdministratorAccess</b> (fine for a solo learning project; Lambda will get a small, strict role later).</li>
+<li>Create. Save the <b>console sign-in URL</b> (looks like <code>https://123456789012.signin.aws.amazon.com/console</code>).</li>
+<li>Sign out, sign in with that URL as <code>dev-admin</code>, and add <b>MFA</b> to this user too (IAM &rarr; Users &rarr; dev-admin &rarr; Security credentials).</li>
+</ol>
+<p>From now on, always work as <code>dev-admin</code>. Use root only for billing settings.</p></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B5. Choose the region: Mumbai (ap-south-1)</span>
+<p>Top-right region menu &rarr; <b>Asia Pacific (Mumbai) ap-south-1</b>. Reasons: lowest latency for Indian users and the complaint data stays in India (worth one line in the paper).
+Every time you open a service, glance at the top-right corner: it must say <b>Mumbai</b>.</p></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B6. Check Bedrock models in Mumbai</span>
+<ol>
+<li>Search &rarr; <b>Bedrock</b> &rarr; <span class="click">Model catalog</span>. Search for <b>Nova Micro</b>, <b>Nova Lite</b>, <b>Titan Text Embeddings V2</b>, <b>Claude Haiku</b>.</li>
+<li>On newer accounts most models are enabled automatically. If you see a <span class="click">Model access</span> page, request access to those four there.
+Anthropic (Claude) models may ask for a short <b>use-case form</b> once: describe it as "academic research project: classifying cybercrime complaints; comparison run".</li>
+<li>Open <span class="click">Cross-region inference</span> (left menu) and note the <b>inference profile IDs</b> for Nova Micro / Lite and Haiku (for example <code>apac.amazon.nova-micro-v1:0</code>). You will need them in phase C3.</li>
+<li>Quick free test: <span class="click">Playgrounds &rarr; Chat</span> &rarr; pick Nova Micro &rarr; type "Hello". A reply means it works (this costs a tiny fraction of a cent).</li>
+</ol>
+<p>If a model is not offered in Mumbai at all, use it from another region (e.g. <code>us-east-1</code>) for that model only, and write the choice down.</p></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B7. Install the AWS CLI on your laptop</span>
+<ol>
+<li>Download the <b>AWS CLI v2 Windows installer (MSI)</b> from the official AWS documentation page "Installing the AWS CLI", and install it.</li>
+<li>Open a new PowerShell and check: <code>aws --version</code> &rarr; it shows <code>aws-cli/2.x ...</code></li>
+<li>Create an access key for <code>dev-admin</code>: IAM &rarr; Users &rarr; dev-admin &rarr; Security credentials &rarr; <span class="click">Create access key</span> &rarr; use case <b>Command Line Interface (CLI)</b>.
+Copy both values <b>directly</b> into the next command; do not save them in a file in the project.</li>
+<li>Run <code>aws configure</code> and answer: Access key ID, Secret access key, region <code>ap-south-1</code>, output <code>json</code>.</li>
+<li>Test: <code>aws sts get-caller-identity</code> &rarr; shows your account number and <code>user/dev-admin</code>.</li>
+</ol>
+<div class="warn" style="margin-bottom:0">The keys are stored in <code>C:\Users\&lt;you&gt;\.aws\credentials</code>, outside the project. Never copy that file into the repo. Delete the key when the project ends (Part D).
+<b>Alternative with no keys:</b> use <b>CloudShell</b> (A3, item 14) for CLI commands. You still need the local CLI for pushing Docker images (phase C2).</div></div>
+
+<div class="step"><span class="t"><span class="chk">&#9744;</span> B8. Install Docker Desktop</span>
+<ol>
+<li>Download <b>Docker Desktop for Windows</b> from docker.com and install it with the <b>WSL 2</b> option (it may ask to enable WSL and restart).</li>
+<li>Start Docker Desktop, wait until it says "Engine running".</li>
+<li>Test in PowerShell: <code>docker run hello-world</code> &rarr; prints "Hello from Docker!".</li>
+</ol>
+<p><b>Note:</b> Docker Desktop uses a lot of RAM. Close it while fine-tuning on the GPU.</p></div>
+
+<div class="good"><b>End of Part B:</b> your account is safe, money alarms are on, you know which Bedrock models work in Mumbai, and your laptop can talk to AWS and build containers. Total cost: $0.</div>
+
+<!-- ============================ PART C ============================ -->
+<h2 class="pb">Part C. Build it on AWS, phase by phase</h2>
+<p>Do these when the app is ready for the cloud (week 2 of the plan). The order matters: each phase uses the previous one.
+In commands, replace <code>&lt;ACCOUNT_ID&gt;</code> with your 12-digit account number (from <code>aws sts get-caller-identity</code>) and keep the angle-bracket parts as names you choose.</p>
+
+<table>
+<tr><th>Phase</th><th>What you build</th><th>Needs</th></tr>
+<tr><td>C1</td><td>S3 buckets + ECR repository (empty storage)</td><td>Part B</td></tr>
+<tr><td>C2</td><td>Docker image of the API, pushed to ECR</td><td>C1, code ready (Bedrock switch, ONNX model)</td></tr>
+<tr><td>C3</td><td>Bedrock check from code</td><td>B6</td></tr>
+<tr><td>C4</td><td>DynamoDB tables</td><td>Part B</td></tr>
+<tr><td>C5</td><td>Lambda function + its IAM role</td><td>C2, C3, C4</td></tr>
+<tr><td>C6</td><td>API Gateway (public API URL)</td><td>C5</td></tr>
+<tr><td>C7</td><td>Website on S3 + CloudFront</td><td>C6</td></tr>
+<tr><td>C8</td><td>Login with Cognito</td><td>C6, C7</td></tr>
+<tr><td>C9</td><td>Monitoring and alarms</td><td>C5</td></tr>
+<tr><td>C10</td><td>Cloud smoke test + paper runs</td><td>all</td></tr>
+</table>
+
+<h3>C1. Storage: S3 buckets and the ECR repository</h3>
+<div class="step"><span class="t">S3 buckets</span>
+<p>Bucket names must be unique worldwide, so add something of your own, e.g. a short random suffix.</p>
+<pre>aws s3 mb s3://cybertriage-web-&lt;suffix&gt;    --region ap-south-1   # website files
+aws s3 mb s3://cybertriage-data-&lt;suffix&gt;   --region ap-south-1   # index + model files</pre>
+<p>In the console (S3 &rarr; bucket &rarr; Permissions) check that <b>Block all public access = On</b> for both. Never upload the raw I4C dataset; only the built index and model files.</p></div>
+
+<div class="step"><span class="t">ECR repository</span>
+<pre>aws ecr create-repository --repository-name cybercrime-triage-api --region ap-south-1</pre>
+<p>Then in the console: ECR &rarr; the repository &rarr; <span class="click">Lifecycle policy</span> &rarr; rule "keep only the last 3 images". Old images then delete themselves.</p></div>
+
+<h3>C2. Build the Docker image and push it to ECR</h3>
+<p>Prepared in code first (we do this together before this step): a <code>Dockerfile</code> based on the official AWS Lambda Python 3.12 image, a small handler that connects FastAPI to Lambda,
+<code>LLM_PROVIDER=bedrock</code>, the classifier exported to ONNX int8, and <b>ONNX Runtime instead of PyTorch</b> (keeps the image small; the default Linux PyTorch includes GPU libraries of several GB).</p>
+<div class="step"><span class="t">Build and test locally</span>
+<pre>cd "C:\Users\SRIDARSH\Desktop\PROJECT-CCP 5\Agentic_rag"
+docker build --platform linux/amd64 --provenance=false -t cybercrime-triage-api .
+docker run -p 9000:8080 cybercrime-triage-api        # then send a test request (we will give the exact one)</pre>
+<p><code>--platform linux/amd64</code> = the CPU type Lambda will use. <code>--provenance=false</code> = avoids an image format that Lambda rejects.</p></div>
+<div class="step"><span class="t">Push to ECR</span>
+<pre>aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin &lt;ACCOUNT_ID&gt;.dkr.ecr.ap-south-1.amazonaws.com
+docker tag cybercrime-triage-api:latest &lt;ACCOUNT_ID&gt;.dkr.ecr.ap-south-1.amazonaws.com/cybercrime-triage-api:v1
+docker push &lt;ACCOUNT_ID&gt;.dkr.ecr.ap-south-1.amazonaws.com/cybercrime-triage-api:v1</pre>
+<p>You should see layers uploading, then a <code>digest: sha256:...</code> line. In the ECR console the image <code>v1</code> appears. Use a new tag (<code>v2</code>, <code>v3</code>) for each new version.</p></div>
+
+<h3>C3. Check Bedrock from the command line</h3>
+<div class="step">
+<pre>aws bedrock-runtime converse --region ap-south-1 ^
+  --model-id apac.amazon.nova-micro-v1:0 ^
+  --messages "[{\"role\":\"user\",\"content\":[{\"text\":\"Say hello in Hinglish\"}]}]"</pre>
+<p>(PowerShell: use a backtick <code>`</code> instead of <code>^</code> at line ends, or write it on one line.) A JSON answer with text means it works.
+If you get <i>"on-demand throughput isn't supported"</i>, the model needs an inference profile ID (with the <code>apac.</code> or <code>global.</code> prefix from step B6).
+The same ID goes into the app's config for <code>LLM_PROVIDER=bedrock</code>.</p></div>
+
+<h3>C4. DynamoDB tables</h3>
+<div class="step">
+<p>DynamoDB &rarr; <span class="click">Create table</span>, for each row below. Capacity: <b>On-demand</b>. Leave other settings at default.</p>
+<table>
+<tr><th>Table</th><th>Partition key</th><th>Sort key</th><th>Holds</th></tr>
+<tr><td><code>cases</code></td><td><code>case_id</code> (String)</td><td>none</td><td>one complaint: label, facts, steps, status</td></tr>
+<tr><td><code>questions</code></td><td><code>question_id</code> (String)</td><td>none</td><td>help questions and answers</td></tr>
+<tr><td><code>pii_maps</code></td><td><code>case_id</code> (String)</td><td>none</td><td>token &rarr; real value map (cyber-cell only)</td></tr>
+<tr><td><code>identifiers</code></td><td><code>identifier</code> (String)</td><td><code>case_id</code> (String)</td><td>phone / UPI / URL &rarr; cases (linked cases)</td></tr>
+</table>
+<p>Turn on <b>Point-in-time recovery</b> for <code>cases</code> only if you need backups (small extra cost). The exact keys follow the code; we will confirm them when C12 is coded.</p></div>
+
+<h3>C5. Lambda function and its role</h3>
+<div class="step"><span class="t">Create the function</span>
+<ol>
+<li>Lambda &rarr; <span class="click">Create function</span> &rarr; <b>Container image</b>. Name: <code>cybercrime-triage-api</code>.</li>
+<li><span class="click">Browse images</span> &rarr; pick <code>cybercrime-triage-api:v1</code>. Architecture: <b>x86_64</b>.</li>
+<li>Permissions: <b>Create a new role with basic Lambda permissions</b> (gives CloudWatch logging). Create.</li>
+<li><span class="click">Configuration &rarr; General configuration &rarr; Edit</span>: Memory <b>3008 MB</b> (more memory also means more CPU, so faster model and faster cold start),
+Timeout <b>60 s</b>, Ephemeral storage <b>2048 MB</b> (for files copied from S3 at start).</li>
+<li><span class="click">Configuration &rarr; Environment variables</span>: for example <code>LLM_PROVIDER=bedrock</code>, <code>CLASSIFIER=finetuned</code>, <code>DATA_BUCKET=cybertriage-data-&lt;suffix&gt;</code>, model IDs.
+Do <b>not</b> set <code>AWS_REGION</code> or any keys: Lambda sets the region itself and uses the role.</li>
+</ol></div>
+<div class="step"><span class="t">Give the role exactly the permissions it needs</span>
+<p>Lambda &rarr; Configuration &rarr; Permissions &rarr; click the <b>role name</b> (opens IAM) &rarr; <span class="click">Add permissions &rarr; Create inline policy</span> &rarr; JSON:</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": "*" },
+    { "Effect": "Allow", "Action": ["s3:GetObject"], "Resource": "arn:aws:s3:::cybertriage-data-&lt;suffix&gt;/*" },
+    { "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query"],
+      "Resource": "arn:aws:dynamodb:ap-south-1:&lt;ACCOUNT_ID&gt;:table/*" },
+    { "Effect": "Allow", "Action": ["comprehend:DetectPiiEntities", "textract:DetectDocumentText"], "Resource": "*" }
+  ]
+}</pre>
+<p>Name it <code>cybertriage-app-access</code>. This is "least privilege": the function can only do these few things.</p></div>
+<div class="step"><span class="t">Test inside the console</span>
+<p>Lambda &rarr; <span class="click">Test</span> tab &rarr; create a test event (we will give the JSON) &rarr; <span class="click">Test</span>. Check the result and the <b>log output</b>.
+The first run is the cold start (slower). Run it again and note the time: that is the warm latency for the paper.</p></div>
+
+<h3>C6. API Gateway: the public address</h3>
+<div class="step">
+<ol>
+<li>API Gateway &rarr; <span class="click">Create API</span> &rarr; <b>HTTP API</b> &rarr; Build.</li>
+<li>Integration: <b>Lambda</b> &rarr; <code>cybercrime-triage-api</code>. Name: <code>cybertriage-http</code>.</li>
+<li>Route: method <b>ANY</b>, path <code>/{proxy+}</code> (sends every path to FastAPI). Stage: <code>$default</code>, auto-deploy on.</li>
+<li>Create. Copy the <b>Invoke URL</b>, e.g. <code>https://abc123.execute-api.ap-south-1.amazonaws.com</code>.</li>
+<li><span class="click">CORS</span>: allow origin = your CloudFront address (after C7; during testing <code>*</code> is fine), methods GET, POST, OPTIONS, headers <code>content-type, authorization</code>.</li>
+<li><span class="click">Throttling</span> (Protect &rarr; Throttling): set a low limit such as 5 requests/second, burst 10. This stops a stranger from running up your bill.</li>
+</ol>
+<p>Test from PowerShell: <code>curl.exe https://&lt;api-id&gt;.execute-api.ap-south-1.amazonaws.com/&lt;a GET route of the API&gt;</code></p></div>
+
+<h3>C7. Website: S3 + CloudFront</h3>
+<div class="step">
+<ol>
+<li>In <code>frontend/</code>, set the API address for the build (e.g. <code>VITE_API_URL=https://&lt;api-id&gt;.execute-api.ap-south-1.amazonaws.com</code>), then run <code>npm run build</code>.</li>
+<li>Upload: <code>aws s3 sync frontend/dist s3://cybertriage-web-&lt;suffix&gt; --delete</code></li>
+<li>CloudFront &rarr; <span class="click">Create distribution</span> &rarr; origin = the web bucket &rarr; <b>Origin access control (OAC)</b> &rarr; create &rarr; CloudFront shows a bucket policy to copy; paste it in S3 &rarr; bucket &rarr; Permissions &rarr; Bucket policy.</li>
+<li>Default root object: <code>index.html</code>. Viewer protocol: <b>Redirect HTTP to HTTPS</b>. Do not enable the paid WAF option for this project.</li>
+<li>After creation: <span class="click">Error pages</span> &rarr; for 403 and 404 return <code>/index.html</code> with code 200 (needed for React page routes).</li>
+<li>Wait about 5 to 10 minutes, then open the <code>https://dxxxx.cloudfront.net</code> address.</li>
+</ol>
+<p>After each new frontend build: run the <code>s3 sync</code> again and create an <b>invalidation</b> for <code>/*</code> (CloudFront &rarr; Invalidations) so users get the new version.</p></div>
+
+<h3>C8. Login with Cognito</h3>
+<div class="step">
+<ol>
+<li>Cognito &rarr; <span class="click">Create user pool</span> &rarr; application type <b>Single-page application (SPA)</b>, sign-in with <b>email</b>.
+Return URL: your CloudFront address. This creates the pool and an app client (without a secret, correct for a browser app).</li>
+<li>User pool &rarr; <span class="click">Groups</span> &rarr; create <code>citizen</code> and <code>cyber_cell</code>.</li>
+<li>Create two test users (one per group) for demos.</li>
+<li>API Gateway &rarr; your API &rarr; <span class="click">Authorization</span> &rarr; create a <b>JWT authorizer</b>: issuer <code>https://cognito-idp.ap-south-1.amazonaws.com/&lt;user-pool-id&gt;</code>, audience = the app client ID. Attach it to the routes that need login.</li>
+<li>The code reads the user's group from the token (<code>cognito:groups</code>) to decide citizen vs officer views.</li>
+</ol></div>
+
+<h3>C9. Monitoring</h3>
+<div class="step">
+<ol>
+<li>CloudWatch &rarr; <span class="click">Log groups</span> &rarr; <code>/aws/lambda/cybercrime-triage-api</code> &rarr; <span class="click">Actions &rarr; Edit retention</span> &rarr; <b>14 days</b>.</li>
+<li>CloudWatch &rarr; <span class="click">Alarms &rarr; Create alarm</span> &rarr; metric Lambda &rarr; <b>Errors</b> for our function &gt; 5 in 5 minutes &rarr; email you.</li>
+<li>For the paper: Lambda &rarr; Monitor tab shows <b>duration</b> (latency), invocations and errors. CloudWatch Logs Insights can compute average and p95 latency.</li>
+</ol></div>
+
+<h3>C10. Cloud smoke test and the paper runs</h3>
+<div class="step">
+<ol>
+<li><b>Smoke test:</b> one sample complaint per class (all 29) through the cloud API. Every response must show the crime type and playbook steps, <b>every step with its official citation</b> (roadmap step 28.5).</li>
+<li><b>Paper runs:</b> run the evaluation script against the cloud API or directly with Bedrock, first on 10 complaints, check the cost the next day, then the full 1,000 to 2,000.</li>
+<li>Record: accuracy numbers, latency (cold and warm), and <b>cost per complaint</b> = total cost of the run in Cost Explorer &divide; number of complaints.</li>
+</ol></div>
+
+<!-- ============================ PART D ============================ -->
+<h2 class="pb">Part D. Daily habits, demo day, clean-up, troubleshooting</h2>
+
+<h3>D1. Weekly 2-minute money check</h3>
+<ol>
+<li><span class="click">Billing and Cost Management &rarr; Home</span>: month-to-date cost and credits used.</li>
+<li><span class="click">Cost Explorer</span>: group by <b>Service</b>, last 7 days. Anything unexpected? Find it and delete it.</li>
+<li>Keep a small table in your notes: date, total used so far, what ran. Stop and think when it passes $20.</li>
+</ol>
+
+<h3>D2. Before a demo</h3>
+<ol>
+<li>Open the website once 5 minutes before (warms up Lambda, so no cold start in front of people).</li>
+<li>Have the two test logins ready (citizen and cyber_cell) and 3 to 4 sample complaints in a text file.</li>
+<li>Check the API throttling is on (C6 step 6), so sharing the link cannot run up costs.</li>
+<li>After the demo: nothing to switch off, it all scales to zero. Check costs the next day.</li>
+</ol>
+
+<h3>D3. When the project is finished: clean-up list</h3>
+<table>
+<tr><th>Order</th><th>Delete</th><th>Where</th></tr>
+<tr><td>1</td><td>CloudFront distribution (first <b>Disable</b>, wait, then Delete)</td><td>CloudFront</td></tr>
+<tr><td>2</td><td>API Gateway API</td><td>API Gateway</td></tr>
+<tr><td>3</td><td>Lambda function</td><td>Lambda</td></tr>
+<tr><td>4</td><td>ECR images and repository</td><td>ECR</td></tr>
+<tr><td>5</td><td>S3 buckets (empty them first)</td><td>S3</td></tr>
+<tr><td>6</td><td>DynamoDB tables</td><td>DynamoDB</td></tr>
+<tr><td>7</td><td>Cognito user pool</td><td>Cognito</td></tr>
+<tr><td>8</td><td>CloudWatch log groups and alarms</td><td>CloudWatch</td></tr>
+<tr><td>9</td><td>The Lambda IAM role, and <b>deactivate + delete your CLI access key</b></td><td>IAM</td></tr>
+<tr><td>10</td><td>Keep the budget alarms until the credits expire</td><td>Budgets</td></tr>
+</table>
+<p>Tip: before deleting, export what the paper needs (numbers, screenshots of the architecture, latency charts).</p>
+
+<h3>D4. Troubleshooting</h3>
+<table>
+<tr><th style="width:34%">You see</th><th>What it means and what to do</th></tr>
+<tr><td>"I can't find the thing I created"</td><td>Wrong region. Switch the top-right menu to <b>Mumbai</b>.</td></tr>
+<tr><td><code>AccessDeniedException</code> / "not authorized to perform"</td><td>The role (Lambda) or user is missing that permission. Read which action is named in the message and add it to the inline policy (C5).</td></tr>
+<tr><td>Bedrock: "on-demand throughput isn't supported"</td><td>Use the inference profile ID with the <code>apac.</code> / <code>global.</code> prefix (B6, C3).</td></tr>
+<tr><td>Bedrock: "model not found" / "access denied to model"</td><td>Model not available or not enabled in this region, or the Anthropic use-case form is pending (B6).</td></tr>
+<tr><td>Lambda: "image manifest ... not supported"</td><td>Rebuild with <code>--provenance=false</code> and <code>--platform linux/amd64</code> (C2).</td></tr>
+<tr><td>Lambda: "Task timed out"</td><td>Raise the timeout (C5). If the API returns 503/504 after about 30 s, API Gateway's limit was hit: make the request faster or do slow work in the background.</td></tr>
+<tr><td>Lambda: "Runtime exited ... out of memory"</td><td>Raise memory (C5), e.g. 3008 &rarr; 4096 MB.</td></tr>
+<tr><td>Browser: "CORS policy" error</td><td>API Gateway CORS does not allow your website's address (C6 step 5).</td></tr>
+<tr><td>Website shows an old version</td><td>Create a CloudFront invalidation for <code>/*</code> (C7).</td></tr>
+<tr><td>Website: 403 Access Denied</td><td>The bucket policy from CloudFront OAC is missing (C7 step 3).</td></tr>
+<tr><td><code>docker push</code>: "no basic auth credentials"</td><td>The ECR login expired (it lasts 12 hours). Run the <code>get-login-password</code> line again (C2).</td></tr>
+<tr><td>Budget email arrived</td><td>Open Cost Explorer &rarr; group by Service &rarr; find the cause. Stop or delete it before continuing.</td></tr>
+</table>
+
+<h3>D5. Glossary</h3>
+<table>
+<tr><td style="width:24%"><b>Cold start</b></td><td>The extra delay when Lambda starts a new copy of the function (loads the image and model).</td></tr>
+<tr><td><b>Container image</b></td><td>A packaged app with everything it needs (code, libraries, model). Built with Docker.</td></tr>
+<tr><td><b>CORS</b></td><td>A browser rule: a website may only call an API that says "this website is allowed".</td></tr>
+<tr><td><b>Inference profile</b></td><td>A Bedrock model ID that can route your call to nearby regions for capacity (prefix <code>apac.</code>, <code>us.</code>, <code>global.</code>).</td></tr>
+<tr><td><b>JWT</b></td><td>A signed login token that Cognito gives the browser; API Gateway checks it.</td></tr>
+<tr><td><b>Least privilege</b></td><td>Give each role only the permissions it needs, nothing more.</td></tr>
+<tr><td><b>MFA</b></td><td>Multi-factor authentication: password + a code from your phone.</td></tr>
+<tr><td><b>OAC</b></td><td>Origin Access Control: lets only CloudFront read the private website bucket.</td></tr>
+<tr><td><b>On-demand capacity</b></td><td>DynamoDB mode where you pay per read/write, nothing when idle.</td></tr>
+<tr><td><b>ONNX / int8</b></td><td>A portable model format and 8-bit numbers: smaller and faster model on CPU.</td></tr>
+<tr><td><b>Serverless</b></td><td>You do not manage servers; the service runs your code on demand and charges per use.</td></tr>
+<tr><td><b>Token (LLM)</b></td><td>A piece of text (about 3/4 of a word). LLM prices are per million tokens.</td></tr>
+</table>
+
+<div class="box" style="margin-top:12px"><b>Summary in one line:</b> make the account safe and set the $40 alarm (Part B, today, free) &rarr; when the code is ready, build storage, image, Lambda, API, website and login in phases C1 to C9 &rarr;
+test all 29 classes in the cloud and run the paper numbers (C10) &rarr; check money weekly and clean up at the end (Part D).</div>
+
+</body>
+</html>

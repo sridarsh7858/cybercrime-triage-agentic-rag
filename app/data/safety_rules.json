@@ -1,0 +1,16 @@
+{
+  "description": "Safety layer of the RAG triage (app/services/triage.py). The steps are chosen by retrieval and the answer is written by the LLM; these few rules are the only fixed part. require = the step MUST be in the answer (added word for word if the LLM left it out); forbid = the step must NEVER be shown. A rule applies when its label patterns match the predicted label (\"*\" = any, \"csam/*\" = the category) and, if given, when the LLM's reading of the complaint says money was lost.",
+  "rules": [
+    {"id": "SAFE-1930", "audience": "citizen", "labels": ["*"], "money_lost": "yes", "require": ["CIT-FIN-01"],
+     "why": "Money lost: the 1930 helpline is the only way to freeze the money in time (golden hour)."},
+    {"id": "SAFE-CSAM", "audience": "citizen", "labels": ["csam/*", "rape_gang_rape_content/*", "sexually_obscene_material/*"],
+     "require": ["CIT-SEX-02"], "forbid": ["CIT-ALL-02"],
+     "why": "Sexual content involving children or non-consensual content: never download or screenshot it."},
+    {"id": "SAFE-SEXTORTION", "audience": "citizen", "labels": ["sexually_explicit_act/*"], "require": ["CIT-SEX-04"],
+     "why": "Sextortion: do not pay, report."},
+    {"id": "SAFE-TERROR", "audience": "citizen", "labels": ["cyber_terrorism/*", "cyber_trafficking/*"], "require": ["CIT-OTH-03"],
+     "why": "Do not contact the people behind it or forward the content."},
+    {"id": "SAFE-CASE", "audience": "cyber_cell", "labels": ["*"], "require": ["CC-ALL-01"],
+     "why": "Every case is opened against the NCRP acknowledgement number."}
+  ]
+}

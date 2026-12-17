@@ -59,10 +59,10 @@
     },
     "npci_udrm": {
       "authority": "National Payments Corporation of India",
-      "title": "UPI Dispute Redressal Mechanism",
-      "url": "https://www.npci.org.in/what-we-do/upi/dispute-redressal-mechanism",
-      "verified_on": "2026-12-07",
-      "verified_how": "search_listing"
+      "title": "MyUPI - UPI Grievance Redressal (raise UPI complaints, check transaction status)",
+      "url": "https://www.upihelp.npci.org.in/",
+      "verified_on": "2026-12-09",
+      "verified_how": "page_text"
     },
     "sebi_intermediaries": {
       "authority": "Securities and Exchange Board of India",
@@ -238,6 +238,20 @@
       "url": "https://attack.mitre.org/techniques/T1491/002/",
       "verified_on": "2026-12-07",
       "verified_how": "page_title"
+    },
+    "rbi_beaware": {
+      "authority": "Reserve Bank of India",
+      "title": "BE(A)WARE - A booklet on modus operandi of financial fraudsters (7 March 2022)",
+      "url": "https://rbidocs.rbi.org.in/rdocs/content/pdfs/BEAWARE07032022.pdf",
+      "verified_on": "2026-12-10",
+      "verified_how": "page_text"
+    },
+    "it_amendment_2008": {
+      "authority": "Ministry of Law and Justice (Gazette of India)",
+      "title": "The Information Technology (Amendment) Act, 2008 (No. 10 of 2009) - inserts sections 66A-66F, 67A, 67B and others",
+      "url": "https://www.indiacode.nic.in/bitstream/123456789/15386/1/it_amendment_act2008.pdf",
+      "verified_on": "2026-12-10",
+      "verified_how": "page_text"
     }
   }
 }

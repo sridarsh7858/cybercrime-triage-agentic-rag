@@ -111,6 +111,55 @@ def test_grounding_drops_unsupported_recency_and_kinds():
     assert form.text.suspect_identifiers_mentioned == ["email_address"]
 
 
+def test_every_enum_value_has_evidence_words():
+    from app.schemas.facts import ActionTaken, ContactChannel, Method
+    from app.services.extract import ACTION_WORDS, CHANNEL_WORDS, METHOD_WORDS
+    assert set(METHOD_WORDS) == set(typing.get_args(Method))
+    assert set(ACTION_WORDS) == set(typing.get_args(ActionTaken))
+    assert set(CHANNEL_WORDS) == set(typing.get_args(ContactChannel))
+
+
+def test_grounding_drops_unsupported_methods_actions_channel_money():
+    text = "someone is blackmailing me with my nude video and asking for money"
+    over = {"contact_channel": "phone_call", "money_lost": True, "platforms": [],
+            "methods": ["sextortion", "otp_shared", "fake_kyc_update", "sim_swap"],
+            "suspect_identifiers_mentioned": [], "recency": None,
+            "actions_taken": ["contacted_bank", "police_complaint"]}
+    form = extract_facts(text, llm=FakeLLM(over))
+    assert form.text.methods == ["sextortion"]   # the only trick the text describes
+    assert form.text.actions_taken == []         # the victim did not say they did anything
+    assert form.text.contact_channel is None     # no call / phone word
+    assert form.text.money_lost is None          # money demanded, not paid
+
+    text = ("got a call from SBI officer, I told the OTP and 40000 was debited, "
+            "then I called my bank and blocked my card")
+    form = extract_facts(text, llm=FakeLLM({**over, "methods": ["otp_shared", "impersonation"],
+                                            "actions_taken": ["contacted_bank",
+                                                              "blocked_card_or_account"]}))
+    assert form.text.methods == ["otp_shared", "impersonation"]
+    assert form.text.actions_taken == ["contacted_bank", "blocked_card_or_account"]
+    assert form.text.contact_channel == "phone_call"
+    assert form.text.money_lost is True
+
+
+def test_platforms_made_of_generic_words_are_dropped():
+    text = "unknown number called about my SBI bank account and pan card on my laptop"
+    llm = FakeLLM({"contact_channel": None, "methods": [], "money_lost": None, "recency": None,
+                   "platforms": ["unknown number", "SBI bank", "bank account", "pan card", "laptop"],
+                   "suspect_identifiers_mentioned": [], "actions_taken": []})
+    assert extract_facts(text, llm=llm).text.platforms == ["SBI bank"]
+
+
+def test_money_lost_false_needs_explicit_no_loss():
+    base = {"contact_channel": None, "methods": [], "platforms": [], "recency": None,
+            "suspect_identifiers_mentioned": [], "actions_taken": []}
+    vague = extract_facts("got a fake kyc sms", llm=FakeLLM({**base, "money_lost": False}))
+    assert vague.text.money_lost is None         # silence is unknown, not "no loss"
+    clear = extract_facts("got a fake kyc sms, I did not pay anything",
+                          llm=FakeLLM({**base, "money_lost": False}))
+    assert clear.text.money_lost is False
+
+
 def test_strict_schema_requires_every_field():
     from app.schemas.facts import TextFacts
     from app.services.llm import strict_schema

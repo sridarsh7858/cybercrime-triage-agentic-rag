@@ -28,3 +28,12 @@ node_modules/
 preview.webm
 preview-failure.png
 videos/
+
+# fine-tuned model weights (large)
+/models/
+
+# RAG knowledge base: downloaded official documents (re-fetch with
+# scripts/build_knowledge.py download) and the rebuildable vector index.
+# knowledge/manifest.json and knowledge/chunks.jsonl ARE committed.
+/knowledge/raw/
+/knowledge/index/

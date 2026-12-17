@@ -1,0 +1,97 @@
+{
+  "_about": "Scam-check knowledge base. Each pattern describes how a known scam looks (used for BM25 matching only). The ADVICE is never written here: `advice_steps` points at citizen steps in app/data/playbooks/, which carry the official citations. `source` (optional) is a key in playbooks/sources.json for an official advisory about this exact scam. Pattern descriptions were written for this project and should be reviewed against official advisories before the paper.",
+  "patterns": [
+    {
+      "id": "digital_arrest",
+      "name": "'Digital arrest' / fake police, CBI, customs or ED call",
+      "description": "Caller or video caller claims to be police, CBI, NCB, customs, Enforcement Directorate, RBI or a court. Says a parcel with drugs or fake passports was found in your name, or your Aadhaar or SIM is linked to money laundering. Keeps you on a video call, says you are under digital arrest, tells you not to tell anyone, and demands money to verify or settle the case.",
+      "phrases": "police cbi ncb customs enforcement directorate ed officer court arrest warrant digital arrest video call skype parcel drugs courier fedex money laundering aadhaar misuse case registered verification transfer settle do not disconnect don't tell family thana fir",
+      "advice_steps": ["CIT-FIN-08", "CIT-FIN-01", "CIT-FIN-07"],
+      "source": "pib_digital_arrest"
+    },
+    {
+      "id": "fake_kyc",
+      "name": "Fake KYC / account-block message",
+      "description": "SMS, WhatsApp or call saying your bank account, card, wallet, PAN or SIM will be blocked or suspended today unless you update KYC. Contains a link or a number to call, then asks for card details, OTP, PIN or to install an app.",
+      "phrases": "kyc update pending expire expired today blocked suspended account card pan aadhaar link sim deactivated click link update now bank sbi hdfc icici paytm otp pin customer care",
+      "advice_steps": ["CIT-FIN-07", "CIT-FIN-02", "CIT-FIN-01"]
+    },
+    {
+      "id": "utility_bill",
+      "name": "Fake electricity / gas / phone bill disconnection",
+      "description": "Message says your electricity, gas or phone connection will be cut tonight because the last bill was not updated, and asks you to call an officer on a personal mobile number, then pay a small amount or install an app.",
+      "phrases": "electricity bill power connection disconnected cut tonight 9 30 pm last month bill not updated electricity officer contact immediately gas connection bijli",
+      "advice_steps": ["CIT-FIN-07", "CIT-FIN-09", "CIT-FIN-01"]
+    },
+    {
+      "id": "remote_access",
+      "name": "Screen-sharing / remote-access app request",
+      "description": "Someone posing as bank, refund, customer care or courier support asks you to install AnyDesk, TeamViewer, QuickSupport, a screen-sharing app or an APK file so they can 'help' you, then takes control of the phone.",
+      "phrases": "anydesk teamviewer quicksupport rustdesk screen share install app apk download support refund help customer care remote access",
+      "advice_steps": ["CIT-FIN-09", "CIT-FIN-02", "CIT-FIN-01"]
+    },
+    {
+      "id": "fake_customer_care",
+      "name": "Fake customer-care number or refund call",
+      "description": "You searched online for a helpline or got a call about a refund, failed transaction, cashback or return. The 'agent' asks you to scan a QR code, approve a UPI collect request, enter your UPI PIN to receive money, or share an OTP.",
+      "phrases": "customer care helpline number refund cashback failed transaction return order scan qr code collect request upi pin to receive money google search toll free agent",
+      "advice_steps": ["CIT-FIN-02", "CIT-FIN-01", "CIT-FIN-07"]
+    },
+    {
+      "id": "investment_trading",
+      "name": "Investment / stock-tips / crypto trading scheme",
+      "description": "WhatsApp or Telegram group, ad or new 'friend' offers stock tips, IPO allotment, crypto or forex trading with guaranteed high or double returns. Shows fake profits on an app or website, then asks for more deposits, taxes or fees before withdrawal.",
+      "phrases": "investment trading stock tips ipo share market crypto bitcoin usdt forex guaranteed returns double money profit daily income telegram whatsapp group mentor vip withdrawal fee tax deposit high return",
+      "advice_steps": ["CIT-FIN-10", "CIT-FIN-14", "CIT-OTH-01", "CIT-FIN-01"]
+    },
+    {
+      "id": "job_task",
+      "name": "Part-time job / like-and-earn task scam",
+      "description": "Offer of part-time work from home: like videos, rate hotels, write reviews or complete tasks for money. First small payouts are real, then you must 'prepay' or 'recharge' to unlock bigger tasks, and the money is never returned. Also fake job offers that ask a registration or training fee.",
+      "phrases": "part time job work from home earn per day daily salary like youtube videos rate hotels reviews task prepaid task recharge merchant telegram hr registration fee training fee offer letter",
+      "advice_steps": ["CIT-SOC-09", "CIT-FIN-01", "CIT-ALL-02"]
+    },
+    {
+      "id": "lottery_prize",
+      "name": "Lottery, prize, gift or KBC winner message",
+      "description": "Message says you won a lottery, lucky draw, KBC prize, car or gift parcel from abroad, but must first pay processing, customs, GST or delivery charges.",
+      "phrases": "lottery winner won prize lucky draw kbc kaun banega crorepati gift parcel abroad customs charges processing fee gst congratulations claim reward",
+      "advice_steps": ["CIT-FIN-07", "CIT-FIN-01", "CIT-ALL-02"]
+    },
+    {
+      "id": "loan_app",
+      "name": "Instant loan app / recovery harassment",
+      "description": "Instant loan app with no documents asks for access to contacts and photos, charges huge hidden fees, then threatens to send morphed photos or abusive messages to your contacts for repayment.",
+      "phrases": "instant loan app no documents pre approved loan processing fee recovery agent harassment contacts morphed photos threat repay",
+      "advice_steps": ["CIT-FIN-13", "CIT-FIN-01", "CIT-ALL-02"]
+    },
+    {
+      "id": "sextortion",
+      "name": "Sextortion / video-call blackmail",
+      "description": "Unknown person on WhatsApp, Instagram or a dating app starts a video call, records it, and threatens to send the recording or morphed nude images to family and friends unless you pay.",
+      "phrases": "video call recorded nude obscene morphed photos threaten viral family friends pay money blackmail dating instagram whatsapp unknown girl",
+      "advice_steps": ["CIT-SEX-04", "CIT-ALL-02", "CIT-SOC-01"]
+    },
+    {
+      "id": "betting_gaming",
+      "name": "Betting, colour-prediction or money-doubling app",
+      "description": "Ads or groups promoting betting, colour prediction, aviator, cricket satta or online casino apps promising easy money; winnings cannot be withdrawn without more deposits.",
+      "phrases": "betting colour prediction aviator satta casino rummy game earn money doubling deposit bonus withdrawal blocked app",
+      "advice_steps": ["CIT-OTH-02", "CIT-FIN-01"]
+    },
+    {
+      "id": "online_shopping",
+      "name": "Fake online shop, seller or buyer",
+      "description": "Very cheap products on a social-media page or unknown website, OLX or marketplace buyer or seller (often posing as army personnel) who asks for advance payment or sends a QR code 'to pay you'.",
+      "phrases": "online shopping cheap sale website instagram page order not delivered advance payment olx seller buyer army officer qr code to receive payment cash on delivery",
+      "advice_steps": ["CIT-OTH-04", "CIT-FIN-01", "CIT-ALL-02"]
+    },
+    {
+      "id": "data_leak_followup",
+      "name": "Caller who already knows your personal details",
+      "description": "Caller or message quotes your real name, account, order or policy details to sound genuine, then asks for an OTP, a payment or a link click. Often follows a data leak.",
+      "phrases": "knows my details name address policy number order details leaked data insurance bonus pending verify otp",
+      "advice_steps": ["CIT-HAK-06", "CIT-FIN-07"]
+    }
+  ]
+}

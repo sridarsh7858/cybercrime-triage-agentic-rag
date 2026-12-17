@@ -113,8 +113,17 @@ def validate(gold: dict, rid) -> None:
             sys.exit(f"row id={rid}: {f} has {bad}; allowed: {sorted(ok, key=str)}")
 
 
+def norm_platform(name: str) -> str:
+    """'SBI Bank' == 'sbi', 'sharehash app' == 'sharehash', 'whats app' == 'whatsapp':
+    the same platform written with or without a generic suffix or space."""
+    words = str(name).lower().split()
+    while len(words) > 1 and words[-1] in {"bank", "app", "application", "apps"}:
+        words = words[:-1]
+    return "".join(words)
+
+
 def norm_items(field: str, items: list) -> set:
-    return {str(x).lower().strip() for x in items} if field == "platforms" else set(items)
+    return {norm_platform(x) for x in items} if field == "platforms" else set(items)
 
 
 def score(gold: list[dict], pred: list[dict]) -> str:

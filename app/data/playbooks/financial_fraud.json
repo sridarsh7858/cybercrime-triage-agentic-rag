@@ -56,7 +56,7 @@
       ],
       "text": "Raise a dispute inside your UPI app against the exact transaction (it needs the UPI transaction ID / UTR). If the app or bank does not resolve it, escalate through the NPCI UPI dispute redressal mechanism.",
       "source": "npci_udrm",
-      "cite": "UPI Dispute Redressal Mechanism"
+      "cite": "MyUPI - Grievance Redressal (register complaint against a UPI transaction)"
     },
     {
       "id": "CIT-FIN-05",

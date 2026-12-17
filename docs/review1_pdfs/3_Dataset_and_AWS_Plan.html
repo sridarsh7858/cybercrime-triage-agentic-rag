@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Dataset and AWS Plan</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>Dataset and AWS Plan</h1>
+<div class="sub">Part A: the dataset, all 14 categories and 29 sub-types. Part B: the AWS plan: terms to know and what to do, week by week.</div>
+
+<h1 style="font-size:17pt;margin-top:10px">Part A. The dataset</h1>
+
+<h2>A1. Source</h2>
+<ul>
+<li><b>IndiaAI CyberGuard AI Hackathon 2024</b>, released by <b>I4C</b> (Indian Cyber Crime Coordination Centre, Ministry of Home Affairs).</li>
+<li>Real complaints from the national portal <b>NCRP</b> (cybercrime.gov.in), in English, Hinglish and broken English.</li>
+<li>Two files: <code>train.csv</code> (93.7k rows) and <code>test.csv</code> (31.2k rows) = <b>1,24,915 rows</b>.</li>
+<li>Three columns: <code>category</code>, <code>sub_category</code>, <code>crimeaditionalinfo</code> (the complaint text).</li>
+<li>Kept only on our laptop in <code>data/</code>; never uploaded to the public GitHub repo.</li>
+</ul>
+
+<h2>A2. What the raw data looks like (problems we found)</h2>
+<ul>
+<li>All digits and most punctuation were removed by the publisher (no amounts, phone numbers, UPI IDs).</li>
+<li>Empty texts and one-word texts; many exact duplicates (17.4% of test texts also in train in the raw files).</li>
+<li>Bank template rows ("fraud through UPI ... please hold reverse"), about 7 to 9% of rows.</li>
+<li>Very unbalanced: Online Financial Fraud is about 58% of rows; some classes have under 100 rows.</li>
+<li>The <b>Cyber Attack / Dependent Crimes</b> category (4,869 rows) is LLM-written synthetic text (proper punctuation, very different style).</li>
+<li>Sexual-content categories have no sub-category; a few categories have 1 to 4 rows.</li>
+<li>Median complaint: about 53 to 57 words (depends on the cleaning); long tail up to hundreds of words.</li>
+</ul>
+
+<h2>A3. Two cleaned versions (why two?)</h2>
+<table>
+<tr><th></th><th>Our split (used by the app)</th><th>IIT Kanpur protocol (used for the comparison)</th></tr>
+<tr><td>Purpose</td><td>Honest evaluation with fine-grained sub-types that match our playbooks</td><td>Same setup as the published paper, so numbers can be compared</td></tr>
+<tr><td>Cleaning</td><td>Drop empty and &lt;5-word texts, resolve conflicting labels, remove duplicates, drop synthetic Cyber Attack rows</td><td>Drop empty rows, exact duplicate rows, and "Report Unlawful Content"</td></tr>
+<tr><td>Rows</td><td>97,997</td><td>85,875 (train file) + 29,067 (test file) = 1,14,942</td></tr>
+<tr><td>Labels</td><td>13 categories, <b>29 sub-types</b></td><td><b>14 categories</b> (incl. synthetic Cyber Attack)</td></tr>
+<tr><td>Split</td><td>Train 71,185 / Val 13,406 / Test 13,406; near-duplicate groups never cross splits</td><td>Train 68,700 / Val 17,175 (20% of their train) / Test 29,067 (their test file)</td></tr>
+<tr><td>Leakage</td><td>None (checked: no text or group in two splits)</td><td>10.8% of test texts identical to a train text</td></tr>
+</table>
+<div class="box"><b>"28 or 29 sub-categories?"</b> Our app uses <b>29 sub-types</b>. The raw NCRP data has more sub-category names (42 after cleaning), but 10 were dropped: the 7 synthetic Cyber Attack sub-types and 3 tiny "Crime Against Women &amp; Children" ones. Single-type categories (e.g. Ransomware) count as one sub-type each ("general"). If the synthetic Cyber Attack category is added back (as IIT Kanpur does), there are 14 categories and 36 sub-types.</div>
+
+<h2 class="pb">A4. The 14 categories (IIT Kanpur protocol counts)</h2>
+<table>
+<tr><th>#</th><th>Category (NCRP name)</th><th>Our id</th><th class="n">Train file</th><th class="n">Test file</th><th>What it covers</th></tr>
+<tr><td>1</td><td>Online Financial Fraud</td><td>financial_fraud</td><td class="n">52,496</td><td class="n">17,618</td><td>Money lost through UPI, card, net banking, e-wallet, fraud call, demat, business email</td></tr>
+<tr><td>2</td><td>Online and Social Media Related Crime</td><td>social_media_crime</td><td class="n">12,076</td><td class="n">4,122</td><td>Harassment, fake/hacked profiles, impersonation, fake jobs, matrimonial fraud, phishing email</td></tr>
+<tr><td>3</td><td>Any Other Cyber Crime</td><td>other_cyber_crime</td><td class="n">10,811</td><td class="n">3,662</td><td>Everything else (shopping fraud, loan-app harassment, ...)</td></tr>
+<tr><td>4</td><td>Cyber Attack / Dependent Crimes</td><td>cyber_attack</td><td class="n">3,608</td><td class="n">1,261</td><td>Malware, DoS/DDoS, SQL injection, defacement, ransomware attack, tampering, data breach (synthetic text)</td></tr>
+<tr><td>5</td><td>Sexually Obscene Material</td><td>sexually_obscene_material</td><td class="n">1,764</td><td class="n">650</td><td>Obscene or porn material circulated online</td></tr>
+<tr><td>6</td><td>Hacking / Damage to Computer System</td><td>hacking</td><td class="n">1,709</td><td class="n">592</td><td>Unauthorised access, email hacking, tampering, website defacement</td></tr>
+<tr><td>7</td><td>Sexually Explicit Act</td><td>sexually_explicit_act</td><td class="n">1,489</td><td class="n">527</td><td>Nude / morphed images or videos of a person, sextortion</td></tr>
+<tr><td>8</td><td>Cryptocurrency Crime</td><td>cryptocurrency_crime</td><td class="n">473</td><td class="n">164</td><td>Crypto investment / exchange fraud</td></tr>
+<tr><td>9</td><td>Online Gambling / Betting</td><td>online_gambling</td><td class="n">444</td><td class="n">134</td><td>Betting, colour prediction, money-doubling games</td></tr>
+<tr><td>10</td><td>Child Sexual Abuse Material (CSAM)</td><td>csam</td><td class="n">357</td><td class="n">119</td><td>Sexual content involving anyone under 18</td></tr>
+<tr><td>11</td><td>Rape / Gang Rape, Sexually Abusive Content</td><td>rape_gang_rape_content</td><td class="n">248</td><td class="n">87</td><td>Content showing sexual assault</td></tr>
+<tr><td>12</td><td>Online Cyber Trafficking</td><td>cyber_trafficking</td><td class="n">183</td><td class="n">61</td><td>Online trade of people or illegal goods</td></tr>
+<tr><td>13</td><td>Cyber Terrorism</td><td>cyber_terrorism</td><td class="n">161</td><td class="n">52</td><td>Terror threats or content online</td></tr>
+<tr><td>14</td><td>Ransomware</td><td>ransomware</td><td class="n">56</td><td class="n">18</td><td>Files locked, ransom demanded</td></tr>
+<tr><th></th><th>Total</th><th></th><th class="n">85,875</th><th class="n">29,067</th><th></th></tr>
+</table>
+<p class="small">Biggest / smallest = 52,496 / 56, about 940 : 1. This is why we report macro-F1 and use class weights.</p>
+
+<h2 class="pb">A5. The 29 sub-types (our split, 97,997 rows)</h2>
+<table>
+<tr><th>#</th><th>Sub-type id</th><th>NCRP name</th><th class="n">Rows</th><th>Meaning</th></tr>
+<tr><th colspan="5">Financial fraud (7)</th></tr>
+<tr><td>1</td><td>financial_fraud/upi</td><td>UPI Related Frauds</td><td class="n">25,152</td><td>Money lost through UPI apps: fake collect requests, QR scams</td></tr>
+<tr><td>2</td><td>financial_fraud/card_sim_swap</td><td>Debit/Credit Card Fraud / SIM Swap</td><td class="n">11,414</td><td>Card details, CVV or OTP misused; duplicate SIM</td></tr>
+<tr><td>3</td><td>financial_fraud/internet_banking</td><td>Internet Banking Related Fraud</td><td class="n">9,389</td><td>Unauthorised net-banking debits, often after fake KYC links</td></tr>
+<tr><td>4</td><td>financial_fraud/vishing</td><td>Fraud Call / Vishing</td><td class="n">7,335</td><td>Caller poses as bank or official and gets OTP or payment</td></tr>
+<tr><td>5</td><td>financial_fraud/ewallet</td><td>E-Wallet Related Fraud</td><td class="n">5,046</td><td>Paytm / Amazon Pay / MobiKwik wallet fraud</td></tr>
+<tr><td>6</td><td>financial_fraud/demat</td><td>Demat / Depository Fraud</td><td class="n">903</td><td>Shares, trading apps, fake investment platforms</td></tr>
+<tr><td>7</td><td>financial_fraud/bec</td><td>Business Email Compromise / Email Takeover</td><td class="n">366</td><td>Fake boss or vendor email asks for payment</td></tr>
+<tr><th colspan="5">Social media crime (8)</th></tr>
+<tr><td>8</td><td>social_media_crime/bullying_stalking_sexting</td><td>Cyber Bullying / Stalking / Sexting</td><td class="n">5,161</td><td>Harassment, threats, stalking, unwanted sexual messages</td></tr>
+<tr><td>9</td><td>social_media_crime/fake_profile</td><td>Fake / Impersonating Profile</td><td class="n">2,934</td><td>Fake profile of the victim or someone else</td></tr>
+<tr><td>10</td><td>social_media_crime/profile_hacking_identity_theft</td><td>Profile Hacking / Identity Theft</td><td class="n">2,699</td><td>Account hacked or ID documents misused</td></tr>
+<tr><td>11</td><td>social_media_crime/cheating_by_impersonation</td><td>Cheating by Impersonation</td><td class="n">2,594</td><td>Pretends to be a friend, relative or officer to take money</td></tr>
+<tr><td>12</td><td>social_media_crime/job_fraud</td><td>Online Job Fraud</td><td class="n">1,172</td><td>Fake jobs or part-time tasks that take fees</td></tr>
+<tr><td>13</td><td>social_media_crime/provocative_speech</td><td>Provocative Speech for Unlawful Acts</td><td class="n">504</td><td>Posts inciting violence or hatred</td></tr>
+<tr><td>14</td><td>social_media_crime/email_crime</td><td>E-Mail Phishing (and email threats)</td><td class="n">296</td><td>Phishing or threatening emails</td></tr>
+<tr><td>15</td><td>social_media_crime/matrimonial_fraud</td><td>Online Matrimonial Fraud</td><td class="n">160</td><td>Cheated via matrimonial or dating sites</td></tr>
+<tr><th colspan="5">Hacking (4)</th></tr>
+<tr><td>16</td><td>hacking/unauthorised_access_data_breach</td><td>Unauthorised Access / Data Breach</td><td class="n">1,431</td><td>Device, WhatsApp or data accessed without permission</td></tr>
+<tr><td>17</td><td>hacking/email_hacking</td><td>Email Hacking</td><td class="n">462</td><td>Email account taken over</td></tr>
+<tr><td>18</td><td>hacking/damage_tampering</td><td>Damage to Computer Systems / Tampering</td><td class="n">202</td><td>Data deleted or altered, source code tampered</td></tr>
+<tr><td>19</td><td>hacking/website_defacement</td><td>Website Defacement / Hacking</td><td class="n">126</td><td>Website hacked, defaced or taken down</td></tr>
+<tr><th colspan="5">One sub-type each (10)</th></tr>
+<tr><td>20</td><td>other_cyber_crime/general</td><td>Any Other Cyber Crime</td><td class="n">14,000</td><td>Catch-all</td></tr>
+<tr><td>21</td><td>sexually_obscene_material/general</td><td>Sexually Obscene Material</td><td class="n">2,279</td><td>Obscene material circulated</td></tr>
+<tr><td>22</td><td>sexually_explicit_act/general</td><td>Sexually Explicit Act</td><td class="n">1,908</td><td>Explicit images of a person, sextortion</td></tr>
+<tr><td>23</td><td>cryptocurrency_crime/general</td><td>Cryptocurrency Fraud</td><td class="n">620</td><td>Crypto fraud</td></tr>
+<tr><td>24</td><td>online_gambling/general</td><td>Online Gambling / Betting</td><td class="n">561</td><td>Betting and gambling apps</td></tr>
+<tr><td>25</td><td>csam/general</td><td>Child Sexual Abuse Material</td><td class="n">449</td><td>Child sexual content</td></tr>
+<tr><td>26</td><td>rape_gang_rape_content/general</td><td>Rape / Gang Rape Content</td><td class="n">316</td><td>Sexual assault content</td></tr>
+<tr><td>27</td><td>cyber_trafficking/general</td><td>Online Trafficking</td><td class="n">234</td><td>Online trafficking</td></tr>
+<tr><td>28</td><td>cyber_terrorism/general</td><td>Cyber Terrorism</td><td class="n">210</td><td>Terror threats or content</td></tr>
+<tr><td>29</td><td>ransomware/general</td><td>Ransomware</td><td class="n">74</td><td>Files locked for ransom</td></tr>
+</table>
+<p class="small">Sub-types follow the <b>payment channel</b> (UPI vs card vs wallet), not the trick used. So "fake bank caller took money by UPI" is labelled UPI, not vishing. That is why an LLM reading the story often picks a different label than NCRP.</p>
+
+<h2>A6. Cleaning steps (our split)</h2>
+<table>
+<tr><th>Step</th><th class="n">Rows left</th></tr>
+<tr><td>Loaded train + test</td><td class="n">124,915</td></tr>
+<tr><td>Non-empty text</td><td class="n">123,305</td></tr>
+<tr><td>At least 5 words</td><td class="n">115,552</td></tr>
+<tr><td>Conflicting labels: majority kept (132), ties dropped (233)</td><td class="n">-</td></tr>
+<tr><td>Exact duplicates removed (12,682)</td><td class="n">102,870</td></tr>
+<tr><td>Synthetic Cyber Attack rows and 3 tiny classes set aside</td><td class="n">97,997</td></tr>
+<tr><td>Near-duplicate groups (70% similar) kept in one split only; big bank-template group forced into train</td><td class="n">71,185 / 13,406 / 13,406</td></tr>
+</table>
+
+<h1 class="pb" style="font-size:17pt">Part B. The AWS plan</h1>
+
+<h2>B1. Terms to know</h2>
+<table>
+<tr><th>Term</th><th>Meaning in one line</th></tr>
+<tr><td>Region</td><td>Where AWS runs our services. We use <b>ap-south-1 (Mumbai)</b>.</td></tr>
+<tr><td>Serverless</td><td>No server to manage; AWS runs code only when a request comes, and we pay per use.</td></tr>
+<tr><td>IAM (user, role, policy)</td><td>Who can do what. A <b>role</b> gives a service (e.g. Lambda) permission to use another (e.g. Bedrock). Give only the permissions needed.</td></tr>
+<tr><td>Root account / MFA</td><td>The owner login; lock it with MFA (2-step code) and use an IAM admin user for daily work.</td></tr>
+<tr><td>Budgets / Cost Explorer</td><td>Alarms by email when spending crosses a limit / charts of what we spent.</td></tr>
+<tr><td>S3 (bucket, object)</td><td>File storage. Holds the website, the trained model, search indexes, official documents.</td></tr>
+<tr><td>Docker / container image</td><td>A packaged box with our code + Python + libraries, so it runs the same everywhere.</td></tr>
+<tr><td>ECR</td><td>AWS storage for Docker images. Lambda pulls our image from here.</td></tr>
+<tr><td>Lambda</td><td>Runs our backend (FastAPI + LangGraph flow) on demand. Up to 10 GB memory, 15 min per call.</td></tr>
+<tr><td>Cold start</td><td>The first request after a quiet period is slower because Lambda must start the container and load the model.</td></tr>
+<tr><td>API Gateway (HTTP API)</td><td>The public web address that receives requests and passes them to Lambda.</td></tr>
+<tr><td>Bedrock</td><td>AWS service to call LLMs by API, pay per token. No GPU to manage.</td></tr>
+<tr><td>Nova Micro / Nova Lite</td><td>Amazon's small, cheap LLMs. Micro (text only, cheapest) for understanding / routing / scam check; Lite for writing advice.</td></tr>
+<tr><td>Titan Embeddings</td><td>Bedrock model that turns text into vectors for meaning search (replaces nomic).</td></tr>
+<tr><td>Token</td><td>A piece of a word; LLM prices are per 1,000 or 1 million tokens in and out.</td></tr>
+<tr><td>DynamoDB</td><td>Fast NoSQL database. Stores cases, linked identifiers, scam reports.</td></tr>
+<tr><td>Cognito (user pool, groups)</td><td>Login and sign-up. Two groups: citizen and cyber_cell; the officer dashboard is only for cyber_cell.</td></tr>
+<tr><td>CloudFront</td><td>Content delivery network: serves the React website from S3 quickly and over HTTPS.</td></tr>
+<tr><td>Textract</td><td>Reads text from screenshots (replaces EasyOCR).</td></tr>
+<tr><td>Comprehend</td><td>Finds personal details (names, phones, addresses) in text, for hiding them before the LLM.</td></tr>
+<tr><td>CloudWatch</td><td>Logs and metrics of Lambda (errors, time taken). Keep logs 14 days to save money.</td></tr>
+<tr><td>CloudShell</td><td>A command line in the browser, already logged in to AWS.</td></tr>
+</table>
+<p class="small">Not used on purpose (too costly for $40): OpenSearch Serverless, SageMaker endpoints, ECS/EKS, EC2 GPU machines. BM25 runs inside Lambda; indexes are files in S3.</p>
+
+<h2>B2. How the app maps to AWS</h2>
+<table>
+<tr><th>Today on the laptop</th><th>On AWS</th></tr>
+<tr><td>React app with Vite</td><td>S3 + CloudFront</td></tr>
+<tr><td>No login</td><td>Cognito (citizen / cyber_cell)</td></tr>
+<tr><td>FastAPI with uvicorn</td><td>API Gateway + Lambda (Docker image from ECR)</td></tr>
+<tr><td>Llama 3.2 through Ollama</td><td>Bedrock Nova Micro / Lite</td></tr>
+<tr><td>nomic embeddings + ChromaDB</td><td>Titan embeddings; vectors and BM25 index stored in S3, loaded by Lambda</td></tr>
+<tr><td>HingRoBERTa model on disk</td><td>Model file in S3 (or inside the image), runs on Lambda CPU</td></tr>
+<tr><td>EasyOCR</td><td>Textract</td></tr>
+<tr><td>Regex for personal data</td><td>Regex + Comprehend</td></tr>
+<tr><td>cases.jsonl file</td><td>DynamoDB tables</td></tr>
+<tr><td>Console logs</td><td>CloudWatch</td></tr>
+</table>
+
+<h2 class="pb">B3. Budget: $40 hard cap</h2>
+<table>
+<tr><th>Item</th><th>Assumption</th><th class="n">Estimate</th></tr>
+<tr><td>Bedrock: development + testing</td><td>A few hundred test calls with Nova</td><td class="n">$1 to 2</td></tr>
+<tr><td>Bedrock: paper run</td><td>1,000 to 2,000 complaints, Nova Micro + Lite</td><td class="n">$1 to 3</td></tr>
+<tr><td>Bedrock: Claude Haiku comparison</td><td>Same 1,000 complaints, once</td><td class="n">$3 to 6</td></tr>
+<tr><td>Titan embeddings</td><td>Re-embed the case index once + queries</td><td class="n">$0.20 to 0.50</td></tr>
+<tr><td>Comprehend + Textract</td><td>A few thousand complaints, a few hundred screenshots</td><td class="n">$1 to 2</td></tr>
+<tr><td>Lambda + API Gateway</td><td>Tests, eval runs, demos</td><td class="n">$0 to 3</td></tr>
+<tr><td>ECR + S3 storage</td><td>A few GB for about 6 months</td><td class="n">$1 to 3</td></tr>
+<tr><td>DynamoDB, Cognito, CloudFront</td><td>Small use, mostly free tier</td><td class="n">$0 to 1</td></tr>
+<tr><td>CloudWatch</td><td>Logs kept 14 days</td><td class="n">$0.50 to 1</td></tr>
+<tr><th colspan="2">Planned total (rest is safety buffer up to $40)</th><th class="n">about $9 to 22</th></tr>
+</table>
+<div class="warn"><b>Money rules:</b> set the budget alarm before anything else. Run experiments locally on Ollama (free); use Bedrock only for the final numbers and the demo. Before any big run, test with 10 complaints, check Cost Explorer the next day, then multiply. Claude Haiku is about 20 times the price of Nova Lite: one comparison run only.</div>
+
+<h2>B4. What to do, week by week (matches slide 16)</h2>
+<h3>Week 1: Move to AWS</h3>
+<ol>
+<li>Secure the account: MFA on root, an IAM admin user, AWS CLI on the laptop (<code>aws configure</code>, region ap-south-1).</li>
+<li>Budget alarm at $40 with early alerts (e.g. $5, $15, $30).</li>
+<li>Enable Bedrock model access for Nova Micro, Nova Lite and Titan Embeddings; test one call from the CLI.</li>
+<li>Add <code>LLM_PROVIDER = ollama | bedrock</code> in the code so the same flow runs locally or on AWS.</li>
+<li>Write a Dockerfile (Lambda Python base image + our code + model); build and test it locally.</li>
+<li>Create an ECR repository, push the image; create the Lambda function from the image (memory about 3 to 4 GB, timeout about 2 min) with an IAM role for Bedrock, S3, DynamoDB.</li>
+<li>Create the API Gateway HTTP API pointing to Lambda; test <code>/health</code> and one complaint.</li>
+</ol>
+<h3>Week 2: Finish the cloud + pending features</h3>
+<ol>
+<li>S3 buckets: one for the website, one for model / indexes / documents. Re-embed the indexes with Titan and upload.</li>
+<li>Website: <code>npm run build</code>, upload to S3, put CloudFront in front; point the app to the API address.</li>
+<li>Cognito user pool with groups citizen and cyber_cell; login on the website; API checks the token.</li>
+<li>DynamoDB tables (cases, identifiers, scam reports); replace the JSONL case store.</li>
+<li>Textract for screenshots; Comprehend + regex for hiding personal data, connected in the flow.</li>
+<li>Pending features: help answers "LLM first", scam check with a light LLM, "Were you affected?" in the scam UI, friendly label names.</li>
+<li>CloudWatch: log retention 14 days. Cloud smoke test: 10 complaints end to end.</li>
+</ol>
+<h3>Week 3: Evaluate everything</h3>
+<ol>
+<li>Classifier: re-score on non-duplicate test rows; confidence intervals; McNemar test.</li>
+<li>RAG: gold set of ~100 complaints; search metrics and answer metrics; ablation rules vs RAG vs RAG + safety; Llama vs Nova vs Haiku.</li>
+<li>Scam check (~100 messages), request type, help answers, priority vs officer ranking.</li>
+<li>Speed (seconds per complaint, cold vs warm) and cost per complaint from Cost Explorer.</li>
+</ol>
+<h3>Week 4: Research paper + final check + demo</h3>
+<ol>
+<li>Write the paper: problem, dataset, method (fine-tuned model + retrieval vote, cited RAG with safety check), results tables, limits.</li>
+<li>Final check: one complaint per sub-type (all 29) on AWS; every step must have its official citation.</li>
+<li>Demo run-through; after the project, delete or stop paid resources (clean-up list in <code>docs/AWS_Guide.pdf</code>).</li>
+</ol>
+<p class="small">Click-by-click instructions for every step are in <code>docs/AWS_Guide.pdf</code> (Parts B to D).</p>
+
+</body></html>

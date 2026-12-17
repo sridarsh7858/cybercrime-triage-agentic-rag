@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phase 2 Progress Guide: what we built (C1, C7, C8)</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.3pt; line-height: 1.45; color: #1d2330; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #12305a; }
+  h2 { font-size: 15pt; color: #12305a; border-bottom: 2px solid #12305a; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #1f4f8a; margin: 16px 0 6px; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 10px 0 4px; color: #333; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: #eef2f7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f4f6fa; border: 1px solid #d5dbe5; border-radius: 4px; padding: 7px 9px; white-space: pre-wrap; page-break-inside: avoid; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.3pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c9d1dd; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e3eaf4; }
+  tr.total td { font-weight: bold; background: #f2f6fb; }
+  .box { border-left: 4px solid #1f4f8a; background: #f2f6fb; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .warn { border-left: 4px solid #c47a00; background: #fdf6e8; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .good { border-left: 4px solid #2f7d3a; background: #eff8f0; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .sub { color: #555; font-size: 10pt; }
+  .pb { page-break-before: always; }
+  .flow { font-family: Consolas, monospace; font-size: 9pt; background: #f4f6fa; border: 1px solid #d5dbe5; padding: 8px; white-space: pre; page-break-inside: avoid; }
+  ul, ol { margin: 4px 0 6px 20px; padding: 0; }
+  li { margin: 2px 0; }
+  .num { text-align: right; }
+</style>
+</head>
+<body>
+
+<h1>Phase 2 Progress Guide</h1>
+<p class="sub">Cybercrime Triage AI: Agentic RAG. Branch <code>phase2</code>, up to commit <code>9699cc2</code>. Written 9 Dec 2026.<br>
+What is done so far (roadmap steps 1 to 7): every file, what it does, why it does it that way, and the numbers it produced.</p>
+
+<div class="box"><b>The rule the whole project follows:</b> <i>"The model classifies. The playbooks prescribe."</i>
+The AI only works out <b>what kind of crime</b> a complaint describes and <b>which facts</b> it states.
+Every action shown to a victim or an officer comes from an <b>official, cited</b> playbook step (RBI, I4C, CERT-In, NPCI, ...).
+The AI never writes advice itself, so every action has a citation.</div>
+
+<h2>0. The big picture</h2>
+
+<h3>0.1 What a complaint goes through (the parts built so far)</h3>
+<div class="flow">  victim's complaint text
+        |
+        +--> [C7] TF-IDF + LogReg picks the label (1 of 29)      app/services/shortlist.py
+        |          (the LLM classifiers were tested, TF-IDF won)  app/services/classify.py
+        |
+        +--> [C7] fact form
+        |          LLM fills the TextFacts (channel, methods,      app/services/extract.py
+        |          money_lost, recency ...) + grounding checks
+        |          regex fills the Identifiers (phone, UPI, ...)  app/services/identifiers.py
+        |
+        v
+   [C8] plan(label, facts)  -- no LLM, pure lookup              app/services/playbooks.py
+        |
+        v
+   citizen steps + cyber-cell steps, ordered immediate -> within 24 h -> follow-up,
+   EVERY step with authority + document + pinpoint citation + URL</div>
+<p>This is not wired into a LangGraph pipeline or an API yet (that is roadmap step 11). Right now these are <b>separate, tested building blocks</b>.</p>
+
+<h3>0.2 Where we are on the roadmap</h3>
+<table>
+<tr><th>#</th><th>Step</th><th>Status</th></tr>
+<tr><td>1-3</td><td>C1: clean the dataset, build labels, freeze the split</td><td>Done (commit a847d2c)</td></tr>
+<tr><td>4-5</td><td>C1: baselines (majority class, TF-IDF + LogReg), commit</td><td>Done (8ef855c)</td></tr>
+<tr><td>6</td><td>C7: fixed label list, classifier designs, fact form</td><td>Code done (d3f12fb). <b>Fact-form scoring skipped for now</b> (see section 6)</td></tr>
+<tr><td>7</td><td>C8: cited playbooks + step picker + tests</td><td>Done (480ca7b). 3 links need a manual browser check</td></tr>
+<tr><td>-</td><td><b>Now:</b> pause so you can learn C7 and C8</td><td>In progress</td></tr>
+<tr><td>8</td><td>C6: hybrid retrieval (BM25 + vector, RRF, rerank), index from TRAIN rows only</td><td>Next</td></tr>
+<tr><td>9-14</td><td>C5 router, C4 PII masking, LangGraph rebuild, C9 node H, tests, local eval</td><td>Later (week 1)</td></tr>
+<tr><td>15-21</td><td>AWS: budget alarms, Bedrock switch, Docker + Lambda, DynamoDB, Cognito, Textract</td><td>Week 2</td></tr>
+<tr><td>22-29</td><td>Analytics, ablations, metrics, paper, demo, 29-class output check, merge</td><td>Week 3</td></tr>
+</table>
+
+<h3>0.3 Why Phase 2 changed the dataset</h3>
+<p>Phase 1 used a dataset of 300,999 rows, but only <b>1,083 different texts</b> (0.4%). The same texts showed up in train and test, so Phase 1's Precision@4 = 100% was inflated.
+Phase 2 switched to the <b>I4C / IndiaAI CyberGuard 2024</b> dataset: real NCRP complaints (124,915 rows, Hinglish, messy, <b>all digits and punctuation stripped</b>).
+Source: HuggingFace mirror <code>Dev523/Crime-Reports-Dataset</code>. The licence still needs to be confirmed with your guide. The data stays in <code>data/</code> and is never committed (the repo is public).</p>
+
+<h3>0.4 Map of every file built so far</h3>
+<table>
+<tr><th>File</th><th>Step</th><th>One-line job</th></tr>
+<tr><td><code>scripts/clean_i4c.py</code></td><td>C1.1</td><td>Raw train+test CSV &rarr; one clean, deduplicated table (<code>clean.csv</code>)</td></tr>
+<tr><td><code>scripts/i4c_taxonomy.py</code></td><td>C1.2</td><td>Maps raw (category, sub_category) names &rarr; 29 stable label ids</td></tr>
+<tr><td><code>scripts/build_labels.py</code></td><td>C1.2</td><td>Adds labels, drops synthetic rows, groups near-duplicates (MinHash) &rarr; <code>labeled.csv</code></td></tr>
+<tr><td><code>scripts/split_i4c.py</code></td><td>C1.3</td><td>Frozen train/val/test split where no near-duplicate group crosses splits &rarr; <code>split.csv</code></td></tr>
+<tr><td><code>scripts/baselines.py</code></td><td>C1.4</td><td>Majority class + TF-IDF/LogReg; C tuned on val, test scored once</td></tr>
+<tr><td><code>app/config.py</code></td><td>C7</td><td>Settings from env vars (Ollama host/model, context size, word cap)</td></tr>
+<tr><td><code>app/taxonomy.py</code></td><td>C7</td><td>The 29 labels + 13 categories with hand-written one-line descriptions (the "menu")</td></tr>
+<tr><td><code>app/services/llm.py</code></td><td>C7</td><td><code>chat_json()</code>: one entry point for every LLM call; forces the JSON schema, validates, retries</td></tr>
+<tr><td><code>app/services/classify.py</code></td><td>C7</td><td>3 classifier designs: flat / two_step / shortlist, plus fallbacks</td></tr>
+<tr><td><code>app/services/shortlist.py</code></td><td>C7</td><td>Loads the TF-IDF model, gives top-k labels (used as shortlist, fallback and current label picker)</td></tr>
+<tr><td><code>app/schemas/facts.py</code></td><td>C7</td><td>Pydantic shape of the fact form: <code>TextFacts</code> (LLM) + <code>Identifiers</code> (regex)</td></tr>
+<tr><td><code>app/services/extract.py</code></td><td>C7</td><td>Fills the fact form; grounding rules remove the LLM's guesses</td></tr>
+<tr><td><code>app/services/identifiers.py</code></td><td>C7</td><td>Regex for amounts, phones, UPI IDs, emails, URLs, IFSC, accounts, UTR, card last-4, dates</td></tr>
+<tr><td><code>scripts/eval_c7.py</code></td><td>C7</td><td>Scores a classifier design on a stratified VAL sample vs TF-IDF on the same rows</td></tr>
+<tr><td><code>scripts/eval_facts.py</code></td><td>C7</td><td><code>sample</code> rows for hand-labelling, <code>score</code> the fact form against them</td></tr>
+<tr><td><code>app/schemas/playbook.py</code></td><td>C8</td><td>Pydantic shape of a Source, a Step, its match rules and <code>when</code> conditions</td></tr>
+<tr><td><code>app/data/playbooks/*.json</code></td><td>C8</td><td><code>sources.json</code> (34 official sources) + 6 playbook files (79 steps)</td></tr>
+<tr><td><code>app/services/playbooks.py</code></td><td>C8</td><td><code>plan(label, facts)</code>: picks + orders the steps for citizen and cyber cell</td></tr>
+<tr><td><code>scripts/playbook_report.py</code></td><td>C8</td><td><code>coverage</code> / <code>show &lt;label&gt;</code> / <code>urls</code> (live link check)</td></tr>
+<tr><td><code>tests/*.py</code></td><td>C7, C8</td><td>134 pytest tests, all passing, no Ollama needed (fake LLM)</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 class="pb">1. C1 step 1: cleaning (<code>scripts/clean_i4c.py</code>)</h2>
+<p><b>Input:</b> <code>data/i4c_cyberguard/train.csv</code> + <code>test.csv</code> (raw download). <b>Output:</b> <code>clean.csv</code> + <code>clean_report.txt</code>.<br>
+<b>Run:</b> <code>.venv/Scripts/python scripts/clean_i4c.py</code></p>
+
+<h3>What it does, in order</h3>
+<ol>
+<li><b>Loads both files together</b> with pandas (a real CSV parser, because complaint texts span several lines). We ignore the original train/test split because 17.4% of test texts also appeared in train, so it leaked.</li>
+<li><b>Normalises</b> labels (extra spaces removed) and text. <code>normalise()</code> = lowercase, punctuation &rarr; space, collapse spaces. This normalised text (<code>text_norm</code>) is the key used for deduplication.</li>
+<li><b>Drops unusable rows:</b> no category, empty text, fewer than 5 words (<code>MIN_WORDS = 5</code>).</li>
+<li><b>Fills missing sub_category</b> for the sexual-content categories with "&lt;category&gt; (general)" and flags those rows with <code>is_null_sub</code>.</li>
+<li><b>Deduplicates</b> with <code>resolve_conflicts()</code>: if all copies of a text share one label, keep one row. If copies disagree, keep the label held by a <b>strict majority</b> (more than half the copies). On a tie, drop the text, because we cannot know which label is right.</li>
+<li><b>Flags, does not delete:</b>
+  <ul><li><code>is_boilerplate</code>: the bank template "... please hold reverse ... take necessary action" (regex <code>BOILERPLATE_PATTERN</code>).</li>
+  <li><code>is_synthetic</code>: the text contains <code>. , ' ! ?</code>. Real rows had all punctuation stripped upstream, so <b>only LLM-written fake rows still have punctuation</b>. This separates them perfectly.</li></ul></li>
+</ol>
+
+<h3>Numbers (from <code>clean_report.txt</code>)</h3>
+<table>
+<tr><th>Stage</th><th class="num">Rows</th></tr>
+<tr><td>Loaded train + test</td><td class="num">124,915</td></tr>
+<tr><td>Non-empty text</td><td class="num">123,305</td></tr>
+<tr><td>At least 5 words</td><td class="num">115,552</td></tr>
+<tr><td>Deduplicated (12,682 copies removed; 365 conflicting texts: 132 resolved by majority, 233 dropped)</td><td class="num"><b>102,870</b></td></tr>
+</table>
+<p>Also found: 16 categories and 42 sub-categories, 7,370 boilerplate rows (7.2%), 4,873 synthetic rows, median 57 words (p90 155).</p>
+
+<div class="box"><b>Why it matters:</b> duplicates in both train and test make any model look better than it is. That was Phase 1's mistake. Deduplicating first is what makes every later number honest.</div>
+
+<!-- ================================================================== -->
+<h2>2. C1 step 2: labels (<code>scripts/i4c_taxonomy.py</code> + <code>scripts/build_labels.py</code>)</h2>
+<p><b>Input:</b> <code>clean.csv</code>. <b>Output:</b> <code>labeled.csv</code> (adds <code>label_cat, label_sub, pool, group_id, group_size, is_catch_all</code>) + <code>labels_report.txt</code>.</p>
+
+<h3>2.1 <code>i4c_taxonomy.py</code>: raw names &rarr; stable ids</h3>
+<p><code>REAL_MAP</code> maps every raw (category, sub_category) pair to an id like <code>financial_fraud/upi</code>. Why ids: the raw names are broken ("Hacking Damage to computercomputer system etc"), and the playbooks (C8) need keys that never change.</p>
+<ul>
+<li><b>Merged tiny or overlapping classes:</b> Tampering (64) + Damage (138) &rarr; <code>hacking/damage_tampering</code>; Email Phishing + Impersonating Email + Intimidating Email &rarr; <code>social_media_crime/email_crime</code>; "Report Unlawful Content" (1 row) &rarr; <code>provocative_speech</code>.</li>
+<li><b>Synthetic rows are fully excluded</b> (<code>pool="excluded"</code>), not even used for training. Checked on 2 Dec: the 4,873 rows are only 5 text templates, spread evenly over 10 labels. No "Ransomware" text even contains "ransom", so the labels carry no information.</li>
+<li><code>other_cyber_crime</code> is a real catch-all. We keep it, but every metric is also reported <b>without</b> it (<code>CATCH_ALL_CATS</code>).</li>
+<li><code>MIN_CLASS_SIZE = 50</code>: the script stops with an error if a class is smaller, because a 14% test split would leave fewer than about 8 examples.</li>
+<li>An unknown raw pair also stops the script with an error, so a renamed class can never slip through.</li>
+</ul>
+<p><b>Result: 97,997 real rows ("eval pool"), 29 sub-category labels in 13 categories.</b></p>
+
+<h3>2.2 <code>build_labels.py</code>: near-duplicate groups with MinHash</h3>
+<p>Exact deduplication is not enough: one spam text was filed about 3,400 times with small edits. If one copy is in train and another in test, the test is too easy. So we find <b>near-duplicates</b> and give them the same <code>group_id</code>.</p>
+<ol>
+<li><b>Shingles:</b> each text becomes a set of word 3-grams ("fraud through upi", "through upi please", ...), hashed with crc32 (stable across runs; Python's <code>hash()</code> is not).</li>
+<li><b>MinHash signature:</b> 64 random hash functions <code>(a*x + b) mod prime</code>; for each one, keep the <b>minimum</b> over the shingles. Two texts agree on a signature position with probability equal to their <b>Jaccard similarity</b> (shared shingles / all shingles).</li>
+<li><b>LSH banding:</b> the 64 values are cut into 16 bands of 4. Texts with an identical band land in the same bucket and become <i>candidates</i>. This avoids comparing all 100k &times; 100k pairs.</li>
+<li><b>Verify:</b> a candidate joins the group if its estimated Jaccard is at least <code>--threshold 0.7</code>.</li>
+<li><b>Union-Find</b> merges the pairs into groups (if A~B and B~C, then A, B and C are one group).</li>
+</ol>
+
+<!-- ================================================================== -->
+<h2>3. C1 step 3: the frozen split (<code>scripts/split_i4c.py</code>)</h2>
+<p><b>Input:</b> <code>labeled.csv</code>. <b>Output:</b> <code>split.csv</code> (just <code>id, split</code>; join on id) + <code>split_report.txt</code>.</p>
+<ul>
+<li>Only <code>pool == "eval"</code> rows are split.</li>
+<li><b>StratifiedGroupKFold</b> (scikit-learn): <i>stratified</i> = every class gets about the same share in each split; <i>group</i> = a whole <code>group_id</code> goes to one side, so no near-copy crosses train/test.</li>
+<li>Two stages: 7 folds &rarr; 1 fold = <b>test</b> (~14%); 6 folds on the rest &rarr; 1 fold = <b>val</b>; remainder = <b>train</b>.</li>
+<li><b>Big groups forced into train:</b> any group with more than 1% of the pool. Only one: <b>g3719, the 4,159-row "hold reverse" bank template</b>. Otherwise one template could have filled a quarter of the test set.</li>
+<li><b>Built-in checks</b> (the script crashes if they fail): no group or text in two splits; every class has at least 5 rows in val and in test.</li>
+</ul>
+<table>
+<tr><th>Split</th><th class="num">Rows</th><th class="num">%</th><th class="num">Boilerplate %</th><th class="num">Catch-all %</th></tr>
+<tr><td>train</td><td class="num">71,185</td><td class="num">72.6</td><td class="num">9.1</td><td class="num">14.0</td></tr>
+<tr><td>val</td><td class="num">13,406</td><td class="num">13.7</td><td class="num">3.5</td><td class="num">14.9</td></tr>
+<tr><td>test</td><td class="num">13,406</td><td class="num">13.7</td><td class="num">3.3</td><td class="num">14.9</td></tr>
+</table>
+<div class="warn"><b>Rules from here on (never break them):</b> the split is frozen, never re-split after seeing test scores. Choose settings on <b>val</b>, score <b>test once</b>. Any retrieval index (C6) is built from <b>train rows only</b>.</div>
+
+<!-- ================================================================== -->
+<h2 class="pb">3A. The final dataset (after all cleaning)</h2>
+<p><b>97,997 complaints &middot; 13 categories &middot; 29 sub-categories.</b> Each row in the tables below is one sub-category; Train / Val / Test show how the frozen split divides it.</p>
+
+<h3>Summary by category</h3>
+<table>
+<tr><th>#</th><th>Category</th><th class="num">Sub-categories</th><th class="num">Rows</th><th class="num">% of data</th></tr>
+<tr><td>1</td><td><code>financial_fraud</code></td><td class="num">7</td><td class="num">59,605</td><td class="num">60.8%</td></tr>
+<tr><td>2</td><td><code>social_media_crime</code></td><td class="num">8</td><td class="num">15,520</td><td class="num">15.8%</td></tr>
+<tr><td>3</td><td><code>other_cyber_crime</code></td><td class="num">1</td><td class="num">14,000</td><td class="num">14.3%</td></tr>
+<tr><td>4</td><td><code>sexually_obscene_material</code></td><td class="num">1</td><td class="num">2,279</td><td class="num">2.3%</td></tr>
+<tr><td>5</td><td><code>hacking</code></td><td class="num">4</td><td class="num">2,221</td><td class="num">2.3%</td></tr>
+<tr><td>6</td><td><code>sexually_explicit_act</code></td><td class="num">1</td><td class="num">1,908</td><td class="num">1.9%</td></tr>
+<tr><td>7</td><td><code>cryptocurrency_crime</code></td><td class="num">1</td><td class="num">620</td><td class="num">0.6%</td></tr>
+<tr><td>8</td><td><code>online_gambling</code></td><td class="num">1</td><td class="num">561</td><td class="num">0.6%</td></tr>
+<tr><td>9</td><td><code>csam</code></td><td class="num">1</td><td class="num">449</td><td class="num">0.5%</td></tr>
+<tr><td>10</td><td><code>rape_gang_rape_content</code></td><td class="num">1</td><td class="num">316</td><td class="num">0.3%</td></tr>
+<tr><td>11</td><td><code>cyber_trafficking</code></td><td class="num">1</td><td class="num">234</td><td class="num">0.2%</td></tr>
+<tr><td>12</td><td><code>cyber_terrorism</code></td><td class="num">1</td><td class="num">210</td><td class="num">0.2%</td></tr>
+<tr><td>13</td><td><code>ransomware</code></td><td class="num">1</td><td class="num">74</td><td class="num">0.1%</td></tr>
+<tr class="total"><td></td><td>Total</td><td class="num">29</td><td class="num">97,997</td><td class="num">100%</td></tr>
+</table>
+
+<h3>1. <code>financial_fraud</code>: 7 sub-categories, 59,605 rows</h3>
+<table>
+<tr><th>Sub-category</th><th>What it is</th><th class="num">Total</th><th class="num">Train</th><th class="num">Val</th><th class="num">Test</th></tr>
+<tr><td><code>upi</code></td><td>UPI fraud (GPay, PhonePe, Paytm UPI)</td><td class="num"><b>25,152</b></td><td class="num">18,808</td><td class="num">3,172</td><td class="num">3,172</td></tr>
+<tr><td><code>card_sim_swap</code></td><td>Debit/credit card fraud, SIM swap</td><td class="num">11,414</td><td class="num">8,361</td><td class="num">1,526</td><td class="num">1,527</td></tr>
+<tr><td><code>internet_banking</code></td><td>Net banking fraud</td><td class="num">9,389</td><td class="num">6,828</td><td class="num">1,280</td><td class="num">1,281</td></tr>
+<tr><td><code>vishing</code></td><td>Fraud phone call</td><td class="num">7,335</td><td class="num">5,240</td><td class="num">1,048</td><td class="num">1,047</td></tr>
+<tr><td><code>ewallet</code></td><td>E-wallet fraud</td><td class="num">5,046</td><td class="num">3,620</td><td class="num">713</td><td class="num">713</td></tr>
+<tr><td><code>demat</code></td><td>Shares / trading / demat fraud</td><td class="num">903</td><td class="num">645</td><td class="num">129</td><td class="num">129</td></tr>
+<tr><td><code>bec</code></td><td>Business email compromise</td><td class="num">366</td><td class="num">261</td><td class="num">53</td><td class="num">52</td></tr>
+</table>
+
+<h3>2. <code>social_media_crime</code>: 8 sub-categories, 15,520 rows</h3>
+<table>
+<tr><th>Sub-category</th><th>What it is</th><th class="num">Total</th><th class="num">Train</th><th class="num">Val</th><th class="num">Test</th></tr>
+<tr><td><code>bullying_stalking_sexting</code></td><td>Harassment, stalking, unwanted sexual messages</td><td class="num">5,161</td><td class="num">3,686</td><td class="num">737</td><td class="num">738</td></tr>
+<tr><td><code>fake_profile</code></td><td>Fake or impersonating profile</td><td class="num">2,934</td><td class="num">2,096</td><td class="num">419</td><td class="num">419</td></tr>
+<tr><td><code>profile_hacking_identity_theft</code></td><td>Hacked social account, ID misuse</td><td class="num">2,699</td><td class="num">1,928</td><td class="num">385</td><td class="num">386</td></tr>
+<tr><td><code>cheating_by_impersonation</code></td><td>Pretends to be someone to cheat</td><td class="num">2,594</td><td class="num">1,853</td><td class="num">370</td><td class="num">371</td></tr>
+<tr><td><code>job_fraud</code></td><td>Fake job / task offers</td><td class="num">1,172</td><td class="num">837</td><td class="num">168</td><td class="num">167</td></tr>
+<tr><td><code>provocative_speech</code></td><td>Hate or inciting posts <i>(+1 merged row)</i></td><td class="num">504</td><td class="num">360</td><td class="num">72</td><td class="num">72</td></tr>
+<tr><td><code>email_crime</code></td><td>Phishing, impersonating or threatening email <i>(3 merged)</i></td><td class="num">296</td><td class="num">210</td><td class="num">43</td><td class="num">43</td></tr>
+<tr><td><code>matrimonial_fraud</code></td><td>Matrimonial / dating site fraud</td><td class="num">160</td><td class="num">115</td><td class="num">23</td><td class="num">22</td></tr>
+</table>
+
+<h3>3. <code>hacking</code>: 4 sub-categories, 2,221 rows</h3>
+<table>
+<tr><th>Sub-category</th><th>What it is</th><th class="num">Total</th><th class="num">Train</th><th class="num">Val</th><th class="num">Test</th></tr>
+<tr><td><code>unauthorised_access_data_breach</code></td><td>Device, WhatsApp or data accessed without permission</td><td class="num">1,431</td><td class="num">1,022</td><td class="num">205</td><td class="num">204</td></tr>
+<tr><td><code>email_hacking</code></td><td>Email account hacked</td><td class="num">462</td><td class="num">330</td><td class="num">66</td><td class="num">66</td></tr>
+<tr><td><code>damage_tampering</code></td><td>System damaged or files tampered with <i>(2 merged)</i></td><td class="num">202</td><td class="num">144</td><td class="num">29</td><td class="num">29</td></tr>
+<tr><td><code>website_defacement</code></td><td>Website hacked or defaced</td><td class="num">126</td><td class="num">90</td><td class="num">18</td><td class="num">18</td></tr>
+</table>
+
+<h3>4-13. Categories with a single sub-category (<code>/general</code>)</h3>
+<table>
+<tr><th>Category / sub-category</th><th>What it is</th><th class="num">Total</th><th class="num">Train</th><th class="num">Val</th><th class="num">Test</th></tr>
+<tr><td><code>other_cyber_crime/general</code></td><td>Catch-all: anything else</td><td class="num"><b>14,000</b></td><td class="num">10,001</td><td class="num">1,999</td><td class="num">2,000</td></tr>
+<tr><td><code>sexually_obscene_material/general</code></td><td>Obscene material</td><td class="num">2,279</td><td class="num">1,628</td><td class="num">325</td><td class="num">326</td></tr>
+<tr><td><code>sexually_explicit_act/general</code></td><td>Sexually explicit act</td><td class="num">1,908</td><td class="num">1,363</td><td class="num">273</td><td class="num">272</td></tr>
+<tr><td><code>cryptocurrency_crime/general</code></td><td>Crypto fraud</td><td class="num">620</td><td class="num">443</td><td class="num">88</td><td class="num">89</td></tr>
+<tr><td><code>online_gambling/general</code></td><td>Betting / gambling</td><td class="num">561</td><td class="num">401</td><td class="num">80</td><td class="num">80</td></tr>
+<tr><td><code>csam/general</code></td><td>Child sexual abuse material</td><td class="num">449</td><td class="num">320</td><td class="num">65</td><td class="num">64</td></tr>
+<tr><td><code>rape_gang_rape_content/general</code></td><td>Rape / gang-rape content</td><td class="num">316</td><td class="num">225</td><td class="num">45</td><td class="num">46</td></tr>
+<tr><td><code>cyber_trafficking/general</code></td><td>Online trafficking</td><td class="num">234</td><td class="num">167</td><td class="num">34</td><td class="num">33</td></tr>
+<tr><td><code>cyber_terrorism/general</code></td><td>Cyber terrorism</td><td class="num">210</td><td class="num">150</td><td class="num">30</td><td class="num">30</td></tr>
+<tr><td><code>ransomware/general</code></td><td>Ransomware</td><td class="num"><b>74</b></td><td class="num">53</td><td class="num">11</td><td class="num">10</td></tr>
+</table>
+
+<h3>What to notice</h3>
+<ol>
+<li><b>The data is very unbalanced.</b> The largest sub-category (<code>upi</code>, 25,152 rows) is <b>340 times</b> the smallest (<code>ransomware</code>, 74). Financial fraud alone is 61% of the data.</li>
+<li><b>Every split has the same mix.</b> Each class is about 72% train, 14% val and 14% test (StratifiedGroupKFold). <code>upi</code> is a little higher in train because the 4,159-row "hold reverse" bank template was forced into train.</li>
+<li><b>Small classes have few test rows.</b> Ransomware has 10 test rows and website_defacement has 18, so their F1 scores move a lot from one run to the next. Say so in the paper.</li>
+<li><b>Rape/gang-rape content shrank the most in cleaning: 3,734 raw rows &rarr; 316.</b> Most of its rows were exact duplicates (probably the same report filed many times) or were under 5 words. Other classes lost far less.</li>
+</ol>
+
+<!-- ================================================================== -->
+<h2 class="pb">3B. Metrics and class imbalance, explained</h2>
+
+<h3>3B.0 StratifiedGroupKFold: two separate jobs</h3>
+<ul>
+<li><b>"Stratified"</b> = every class appears in train, val and test in the <b>same proportion</b> (~72 / 14 / 14%). Even ransomware (74 rows) gets 53 train / 11 val / 10 test.</li>
+<li><b>"Group"</b> has nothing to do with imbalance: it keeps near-copies of one complaint on the same side, so the model cannot recognise a test complaint it already saw in training.</li>
+</ul>
+
+<h3>3B.1 What F1 is, using our real results</h3>
+<p>On the test set the model guesses one label for each of the 13,406 complaints. To judge it on <b>one class</b> (say UPI) we count three things:</p>
+<table>
+<tr><th>Count</th><th>Meaning</th><th class="num">UPI (real numbers)</th></tr>
+<tr><td><b>TP</b> (true positive)</td><td>It said UPI and it really was UPI &#10004;</td><td class="num">1,607</td></tr>
+<tr><td><b>FN</b> (false negative)</td><td>It really was UPI, but the model said something else &#10008; (missed)</td><td class="num">1,565</td></tr>
+<tr><td><b>FP</b> (false positive)</td><td>The model said UPI, but it was something else &#10008; (false alarm)</td><td class="num">552</td></tr>
+</table>
+<ul>
+<li><b>Precision</b>: <i>when the model says UPI, how often is it right?</i><br>
+TP / (TP + FP) = 1,607 / 2,159 = <b>0.74</b>: 74% of its UPI guesses are correct.</li>
+<li><b>Recall</b>: <i>of all real UPI complaints, how many did it find?</i><br>
+TP / (TP + FN) = 1,607 / 3,172 = <b>0.51</b>: it found half of them.</li>
+</ul>
+<div class="box"><b>F1 combines the two into one number:</b>&nbsp; F1 = 2 &times; P &times; R / (P + R) = 2 &times; 0.74 &times; 0.51 / 1.25 = <b>0.60</b><br>
+F1 is the <i>harmonic mean</i>: it is low if <b>either</b> precision or recall is low. A model that says "UPI" for everything gets recall 1.0 but terrible precision, so its F1 is low. You cannot score well by being good at only one of the two. Range: 0 = useless, 1 = perfect.</div>
+
+<h3>3B.2 Accuracy vs macro-F1 vs weighted-F1</h3>
+<table>
+<tr><th>Metric</th><th>How it is computed</th><th>Problem / use</th></tr>
+<tr><td><b>Accuracy</b></td><td>% of all complaints labelled correctly</td><td>The "always say UPI" model gets <b>23.7%</b> while knowing nothing, because UPI is a quarter of the data. With imbalanced data, accuracy mostly measures the big classes.</td></tr>
+<tr><td><b>Macro-F1</b> (our headline)</td><td>F1 for <b>each of the 29 classes</b>, then the plain average</td><td>Ransomware counts exactly as much as UPI. "Always UPI" &rarr; 0.60 on UPI, 0 on the other 28 &rarr; macro-F1 = <b>0.013</b>, which shows it is useless. Our TF-IDF model: <b>0.301</b>.</td></tr>
+<tr><td><b>Weighted-F1</b></td><td>F1 per class, averaged with each class weighted by its number of test rows</td><td>Big classes dominate, so it is close to accuracy-like behaviour. The IIT Kanpur paper reports this (71.5%), which is one reason their number looks much higher than ours.</td></tr>
+</table>
+<p><b>Worked example, two classes:</b> UPI F1 = 0.60 with 3,172 test rows; ransomware F1 = 0.12 with 10 rows.<br>
+Macro-F1 = (0.60 + 0.12) / 2 = <b>0.36</b>. &nbsp; Weighted-F1 = (0.60 &times; 3,172 + 0.12 &times; 10) / 3,182 = <b>0.598</b>.<br>
+Weighted-F1 hides the ransomware failure almost completely; macro-F1 shows it.</p>
+
+<h3>3B.3 Why small test classes give unstable F1</h3>
+<p>Ransomware has only <b>10 test rows</b>. The model got <b>1 right</b> (TP = 1, FN = 9) and made 6 false alarms (FP = 6):</p>
+<p>Precision = 1/7 = 0.14 &middot; Recall = 1/10 = 0.10 &middot; <b>F1 = 0.12</b></p>
+<p>If it had got <b>just one more</b> right (2 of 10), F1 would roughly double to about 0.21. <b>One complaint moves the score by 10 points.</b> For UPI, one complaint out of 3,172 changes almost nothing.
+So for small classes the F1 depends partly on luck: which 10 complaints happened to land in test.</p>
+<div class="warn"><b>In the paper:</b> say this in words, or give a <b>confidence interval</b> using the <i>bootstrap</i>: re-sample the test set (with replacement) 1,000 times, compute F1 each time, and report the middle 95% range, e.g. "ransomware F1 0.12 (95% CI 0.00-0.35)".</div>
+
+<h3>3B.4 The imbalance problem and what we did about it</h3>
+<p><b>The problem:</b> UPI has 25,152 rows, ransomware 74, which is <b>340 times fewer</b>. A model trained without care learns "when unsure, say UPI", because that is usually right.</p>
+<table>
+<tr><th>Option</th><th>What it means</th><th>Decision</th></tr>
+<tr><td>Do nothing</td><td>Train on the data as it is</td><td>&#10008; The model ignores small classes</td></tr>
+<tr><td>Undersample</td><td>Throw away most UPI rows</td><td>&#10008; Wastes tens of thousands of real complaints</td></tr>
+<tr><td>Oversample</td><td>Copy small-class rows many times</td><td>&#10008; The model memorises those few texts</td></tr>
+<tr><td>LLM-generated rows</td><td>Have an LLM write new ransomware complaints</td><td>Postponed: the dataset's own LLM-written rows were useless (5 templates, random labels). If tried later: train-only, tested by ablation</td></tr>
+<tr><td><b>Class weights + honest metrics</b></td><td>Rare-class mistakes cost more; score with macro-F1</td><td>&#10004; <b>What we did</b></td></tr>
+</table>
+<h4>What we actually did</h4>
+<ol>
+<li><b>Merged tiny classes and set a minimum size</b> (<code>MIN_CLASS_SIZE = 50</code>): Damage + Tampering &rarr; <code>damage_tampering</code>, 3 email types &rarr; <code>email_crime</code>. A 20-row class would have about 3 test rows, which cannot be measured at all.</li>
+<li><b>Stratified split + a check:</b> every class has the same share in train/val/test, and the script refuses to run if a class has fewer than 5 rows in val or test.</li>
+<li><b><code>class_weight="balanced"</code></b> in the logistic regression. Weight of a class = total train rows / (29 &times; rows of that class):
+ <ul><li>UPI: 71,185 / (29 &times; 18,808) &asymp; <b>0.13</b></li>
+ <li>ransomware: 71,185 / (29 &times; 53) &asymp; <b>46</b></li></ul>
+ So during training <b>one ransomware mistake costs about 350 times as much as one UPI mistake</b>; the model cannot afford to ignore it.</li>
+<li><b>Scored with macro-F1, not accuracy</b>, plus the views without the catch-all and without bank boilerplate.</li>
+<li><b>LLM tests used at least 10 rows per class</b> in the 627-row sample; otherwise most classes would have had 1-2 rows.</li>
+</ol>
+<div class="warn"><b>Honest result:</b> class weights help but do not fix the problem. Cyber terrorism and cyber trafficking still have <b>F1 = 0</b>, ransomware 0.12. Weights and macro-F1 make the problem <b>visible and fairly measured</b>; they do not make it go away. Real fixes (more real data, scam-type labels, carefully tested generated rows) are planned for later.</div>
+
+<!-- ================================================================== -->
+<h2 class="pb">4. C1 step 4: baselines (<code>scripts/baselines.py</code>)</h2>
+<p><b>Output:</b> <code>data/i4c_cyberguard/baselines/</code>: <code>baseline_report.txt</code>, <code>per_class_f1.csv</code>, <code>test_predictions.csv</code>, <code>tfidf_lr.joblib</code> (the fitted model). Logs: <code>run.log</code> (C grid), <code>run2.log</code> (final run).</p>
+
+<h3>4.1 What a baseline is and why we built one first</h3>
+<p>A baseline is the <b>simplest reasonable model</b>. It sets the score every fancier method (LLM, RAG) has to beat.
+Without one, "our LLM gets 0.20" means nothing; with one it becomes "a simple model gets 0.30, so the LLM is worse". Phase 1 had no honest baseline, which is part of why its 100% looked believable. We built two.</p>
+
+<h3>4.2 Baseline 1: majority class (the floor)</h3>
+<p>Always answer the most common training label, <code>financial_fraud/upi</code>, whatever the complaint says. Result: accuracy <b>23.7%</b> (a quarter of test complaints really are UPI) but macro-F1 <b>0.013</b>.
+It is a "dumb" model on purpose: any real model must beat 0.013. It is also the clearest example of why accuracy misleads.</p>
+
+<h3>4.3 Baseline 2: TF-IDF + logistic regression (class <code>TfidfLR</code>)</h3>
+<h4>Step A: turn text into numbers (TF-IDF)</h4>
+<p>A model cannot read words, only numbers, so each complaint becomes a long list of numbers, one per word or word piece.</p>
+<ul>
+<li><b>TF (term frequency):</b> how often the word appears in <b>this</b> complaint.</li>
+<li><b>IDF (inverse document frequency):</b> how <b>rare</b> the word is across all complaints. "the", "sir", "please" are everywhere, so they get almost no weight; "bitcoin", "matrimony" are rare, so they get a lot.</li>
+<li>TF &times; IDF is high when a word is frequent here but rare overall: the words that say what the complaint is about.</li>
+</ul>
+<p>Two kinds of pieces were used:</p>
+<ul>
+<li><b>Words and word pairs</b> (1-2 grams, up to 200k): "upi", "otp shared", "fake profile".</li>
+<li><b>Character pieces</b> of 2-5 letters (<code>char_wb</code>, up to 300k): "frau", "raud". These matter for Hinglish and misspellings: "fraud", "frod" and "fraudd" share pieces, so the model still links them.</li>
+</ul>
+<p>Total: <b>330,748 numbers per complaint</b> (most are 0). <code>sublinear_tf=True</code>: a word written 10 times does not count 10 times as much (angry victims repeat words).</p>
+
+<h4>Step B: learn which words point to which class (logistic regression)</h4>
+<p>For each of the 29 classes the model learns a weight for every feature: "bitcoin" gets a big plus for crypto, "matrimony" for matrimonial fraud. For a new complaint it adds up the weights of the words present; the class with the highest total wins.
+Plus <code>class_weight="balanced"</code> (section 3B.4): rare-class mistakes cost more.</p>
+
+<h4>Step C: choose the setting C on VAL only</h4>
+<p><b>C</b> controls how strongly the model may fit the training data. <b>Too small:</b> too cautious, misses useful patterns (<i>underfitting</i>). <b>Too big:</b> memorises training complaints including their noise, does worse on new ones (<i>overfitting</i>).</p>
+<table>
+<tr><th>C</th><th class="num">0.5</th><th class="num">1</th><th class="num">2</th><th class="num">4</th><th class="num">8</th></tr>
+<tr><td>Val macro-F1</td><td class="num">0.3047</td><td class="num">0.3136</td><td class="num"><b>0.3177 &#10004;</b></td><td class="num">0.3148</td><td class="num">0.3113</td></tr>
+</table>
+<p>The score rises, peaks at 2, then falls: the classic shape. So <b>C = 2</b>.</p>
+
+<h4>Step D: score TEST exactly once</h4>
+<p>Only after choosing C was the model run on test, once. If you look at test scores while tuning, you end up picking whatever happens to suit those test rows, and the result looks better than it will be on real complaints.
+<b>Val is the practice exam; test is the final exam, sat once.</b></p>
+
+<h3>4.4 The result: macro-F1 in 4 views</h3>
+<p>The 4 views: {all test rows, without bank boilerplate} &times; {with, without the catch-all <code>other_cyber_crime</code>}.</p>
+<table>
+<tr><th>Model (TEST, scored once)</th><th>macro-F1 all</th><th>no other</th><th>no boilerplate</th><th>both removed</th><th>accuracy</th></tr>
+<tr><td>Majority class</td><td>0.013</td><td>0.016</td><td>0.013</td><td>0.015</td><td>23.7%</td></tr>
+<tr><td><b>TF-IDF + LogReg (C=2)</b></td><td><b>0.301</b></td><td>0.322</td><td>0.298</td><td>0.318</td><td><b>46.2%</b></td></tr>
+</table>
+<p>The other views are close to 0.301, so the model is not scoring well just because of the catch-all or the bank template.</p>
+
+<h3>4.5 Per-class F1 (TF-IDF, test)</h3>
+<table>
+<tr><th>Good (&ge; 0.5)</th><th>Medium (0.25-0.5)</th><th>Weak (&lt; 0.25)</th></tr>
+<tr><td>card_sim_swap 0.69<br>internet_banking 0.61<br>upi 0.60<br>crypto 0.54<br>bullying_stalking 0.52</td>
+<td>ewallet 0.49<br>profile_hacking 0.47<br>email_hacking 0.43<br>matrimonial 0.41<br>fake_profile 0.38<br>other (catch-all) 0.38<br>vishing 0.32<br>csam 0.31<br>unauthorised_access 0.29<br>job_fraud 0.29<br>rape_content 0.27<br>obscene 0.26</td>
+<td>email_crime 0.24<br>provocative_speech 0.22<br>sexually_explicit 0.16<br>gambling 0.16<br>cheating_by_impersonation 0.15<br>bec 0.14<br>demat 0.12<br>ransomware 0.12<br>damage_tampering 0.09<br>website_defacement 0.07<br><b>cyber_terrorism 0.00</b><br><b>cyber_trafficking 0.00</b></td></tr>
+</table>
+<h4>Three lessons in this table</h4>
+<ol>
+<li><b>Size is not everything.</b> Crypto has only 443 training rows but scores 0.54: its words ("bitcoin", "usdt", "crypto") appear almost nowhere else. Matrimonial (115 rows) gets 0.41 for the same reason.</li>
+<li><b>Overlap hurts more than size.</b> <code>cheating_by_impersonation</code> has 1,853 rows but scores 0.15, vishing 0.32. Their stories ("someone called pretending to be...") look exactly like UPI, card and wallet complaints; the only difference is which payment channel the victim ticked.</li>
+<li><b>Two classes score zero.</b> Terrorism and trafficking are small, vague, and written in very different ways, so the model never once predicts them correctly.</li>
+</ol>
+
+<h3>4.6 Why this mattered for what came next</h3>
+<ul>
+<li>0.30 became <b>the number to beat</b>.</li>
+<li>The per-class table showed that <b>the labels themselves are fuzzy</b> (lesson 2). That predicted C7: when the LLM was tested, it lost to this simple model.</li>
+<li>The model was saved (<code>tfidf_lr.joblib</code>) and is <b>still used in the app</b> to pick the label and give the top-5 shortlist.</li>
+</ul>
+<div class="box"><b>How to read 0.30:</b> it sounds low, but the labels are noisy. NCRP sub-categories follow the <i>payment channel</i> (UPI, card, wallet) more than the story, and victims pick them by hand. This is the honest number every later model (LLM, RAG) must beat.</div>
+
+<!-- ================================================================== -->
+<h2>5. C7 step 6: constrained labels + fact form</h2>
+<p>Goal of C7: the LLM may only answer with one of the 29 label ids (no made-up categories), and it fills a structured <b>fact form</b> that the playbooks read.</p>
+
+<h3>5.1 <code>app/taxonomy.py</code>: the label menu</h3>
+<ul>
+<li><code>CATEGORIES</code> (13) and <code>LABELS</code> (29), each with a <b>hand-written</b> one-line description. They are not copied from complaints, so no test data leaks into the prompt.</li>
+<li>The catch-all <code>other_cyber_crime/general</code> is listed <b>last</b> on purpose.</li>
+<li>Helpers: <code>cat_of(label)</code>, <code>subs_of(category)</code>, <code>menu()</code> (the text that goes into the prompt), <code>category_menu()</code>.</li>
+<li>A test checks that these 29 ids match the dataset's ids exactly, so the two lists can never drift apart.</li>
+</ul>
+
+<h3>5.2 <code>app/config.py</code></h3>
+<p>Reads env vars with defaults: <code>LLM_PROVIDER=ollama</code> (Bedrock arrives with C3), <code>OLLAMA_MODEL=llama3.2</code>, <code>OLLAMA_NUM_CTX=4096</code>, <code>MAX_COMPLAINT_WORDS=300</code> (longer complaints are cut; p90 is about 150 words).</p>
+
+<h3>5.3 <code>app/services/llm.py</code>: <code>chat_json(system, user, schema)</code></h3>
+<p>The single doorway for every LLM call. You give it a <b>Pydantic model</b>; it:</p>
+<ol>
+<li>turns the model into a JSON schema with <code>strict_schema()</code>, which marks <b>every field as required</b>;</li>
+<li>passes it to Ollama's <code>format=</code> option. That is <b>constrained decoding</b>: the model physically cannot produce text outside the schema, so an <code>enum</code> field can only be one of its listed values;</li>
+<li>runs at <code>temperature=0</code> (same input, same output);</li>
+<li>validates the reply with the same Pydantic model; if it is invalid, retries once with a corrective note; if it fails again, raises <code>LLMError</code> and the caller falls back.</li>
+</ol>
+<div class="warn"><b>Two lessons learned here:</b> (1) Pydantic leaves fields with defaults out of "required", and the small model then just skips them. That is why <code>strict_schema()</code> exists. (2) Ollama uses the schema only as a grammar; <b>the model never reads the field descriptions</b>. So the prompt must describe every field itself (see <code>field_guide()</code> in extract.py).</div>
+
+<h3>5.4 <code>app/services/classify.py</code>: three classifier designs</h3>
+<table>
+<tr><th>Design</th><th>How it works</th><th>LLM calls</th></tr>
+<tr><td><b>flat</b></td><td>The LLM sees all 29 labels and picks one.</td><td>1</td></tr>
+<tr><td><b>two_step</b></td><td>Call 1 picks one of 13 categories. If that category has several sub-labels (financial_fraud, social_media_crime, hacking), call 2 picks among those only.</td><td>1-2</td></tr>
+<tr><td><b>shortlist</b></td><td>TF-IDF proposes its top-k (k=5) labels; the LLM picks one of those 5.</td><td>1</td></tr>
+</table>
+<ul>
+<li><code>_choice_schema()</code> builds a reply model on the fly with <code>reason: str</code> + <code>label: Literal[...allowed ids...]</code>. Reason comes first so the model "thinks" before choosing.</li>
+<li>The prompt (<code>SYSTEM</code>) tells the model that complaints are Hinglish, have no digits, and that it should focus on what happened to the victim; the catch-all is to be used only if nothing else fits.</li>
+<li><b>Fallbacks:</b> if the LLM fails, use the TF-IDF top-1 (<code>source="fallback_tfidf"</code>), else the catch-all (<code>"fallback_default"</code>). <code>source</code> lets the eval report the fallback rate (it was 0%).</li>
+</ul>
+
+<h3>5.5 <code>app/services/shortlist.py</code>: <code>TfidfShortlister</code></h3>
+<p>Loads the plain scikit-learn parts of the C1 model from <code>tfidf_components.joblib</code> (exported once by eval_c7.py, so the app does not depend on <code>scripts/</code>). <code>normalise_for_tfidf()</code> strips digits and punctuation from a <b>live</b> complaint, because the training data had them stripped too. <code>top_k(text, k)</code> returns the k most likely labels.</p>
+
+<h3>5.6 Classifier results (<code>scripts/eval_c7.py</code>, VAL, llama3.2 3B)</h3>
+<p>627 stratified val rows (at least 10 per class). TF-IDF scored on <b>the same rows</b> so the comparison is fair. Logs and predictions are in <code>data/i4c_cyberguard/c7/</code>. The script refuses <code>--split test</code> unless you pass <code>--final</code>.</p>
+<table>
+<tr><th>Design</th><th>macro-F1</th><th>accuracy</th><th>avg latency</th></tr>
+<tr><td>LLM flat</td><td>0.162</td><td>24.4%</td><td></td></tr>
+<tr><td>LLM two_step</td><td>0.173</td><td>20.1%</td><td></td></tr>
+<tr><td>LLM shortlist k=5 (best LLM)</td><td>0.195</td><td>23.8%</td><td>0.93 s/row</td></tr>
+<tr><td><b>TF-IDF + LogReg (same rows)</b></td><td><b>0.329</b></td><td><b>43.4%</b></td><td>~ms</td></tr>
+</table>
+<p>TF-IDF recall@k (the true label is in its top k): @1 43%, @3 67%, <b>@5 79%</b>, @8 87%.</p>
+<div class="good"><b>Decision:</b> TF-IDF picks the label; the LLM fills the fact form and writes the reason.
+<b>Why the LLM lost:</b> it reads the <i>story</i> (someone called pretending to be a bank &rarr; "vishing" / "cheating by impersonation"), but NCRP labels follow the <i>payment channel</i> (money went via UPI &rarr; "upi"). TF-IDF learns that convention from 71k examples; a 3B model cannot from a description. This is a real result for the paper, not a failure.</div>
+
+<h3 class="pb">5.7 <code>app/schemas/facts.py</code>: the fact form</h3>
+<p>Two halves, filled by two different tools:</p>
+<table>
+<tr><th>Part</th><th>Filled by</th><th>Fields</th></tr>
+<tr><td><b>TextFacts</b></td><td>LLM (enums where possible; empty = "not mentioned", never a guess)</td><td>
+<code>contact_channel</code> (phone_call, sms, whatsapp, social_media, email, website_or_app, in_person, other)<br>
+<code>methods</code> list (otp_shared, card_details_shared, link_clicked, remote_access_app, qr_code_or_collect, fake_kyc_update, fake_customer_care, impersonation, job_or_task_offer, investment_or_trading, loan_app, sextortion, account_hacked, sim_swap, online_purchase)<br>
+<code>money_lost</code> (true / false / null) &middot; <code>platforms</code> (names as written) &middot; <code>suspect_identifiers_mentioned</code> (kinds) &middot; <code>recency</code> (today_or_yesterday / within_week / older) &middot; <code>actions_taken</code></td></tr>
+<tr><td><b>Identifiers</b></td><td><b>Regex only, never the LLM</b> (an LLM can change a digit)</td><td>amounts_inr, phones, upi_ids, emails, urls, ifsc, bank_accounts, transaction_refs, card_last4 (never the full number), dates</td></tr>
+</table>
+<p><code>FactForm</code> = both + <code>source</code> ("llm" or "regex_only" if the LLM failed).</p>
+
+<h3>5.8 <code>app/services/extract.py</code>: <code>extract_facts(text)</code></h3>
+<ol>
+<li>Run the regex extractor first.</li>
+<li>Ask the LLM for <code>TextFacts</code> with a prompt that includes <code>field_guide()</code>, which lists each field and its allowed values, <b>generated from the schema itself</b>, so the prompt and schema can never disagree.</li>
+<li><b><code>ground()</code></b> removes what the text cannot support (cheap guards against a 3B model's guesses):
+ <ul>
+ <li>a <b>platform</b> is kept only if the name literally appears in the text and is not generic ("bank", "app", "upi" ...);</li>
+ <li><b>recency</b> is kept only if the text has a time word (<code>TIME_WORDS</code>: today, yesterday, ago, kal, parso, mahine, month names ...);</li>
+ <li>an <b>identifier kind</b> is kept only if a matching keyword is present (<code>KIND_WORDS</code>, e.g. upi_id needs upi / gpay / phonepe / @ ...);</li>
+ <li>regex finds <b>add</b> kinds the LLM missed (if a phone number was found, "phone_number" is added).</li>
+ </ul></li>
+<li>If the LLM fails, return empty TextFacts + regex identifiers (<code>source="regex_only"</code>). The pipeline never stops here.</li>
+</ol>
+
+<h3>5.9 <code>app/services/identifiers.py</code>: <code>extract_identifiers(text)</code></h3>
+<ul>
+<li><b>Order matters:</b> emails first, then removed from the text before looking for UPI IDs (both contain "@"). A UPI handle has no dot after "@" (<code>name@okaxis</code>); an email does (<code>name@gmail.com</code>).</li>
+<li>Indian mobile: optional +91 / 91 / 0, then 10 digits starting with 6-9.</li>
+<li><b>"claimed" digits:</b> a number already explained as a card, account or phone is not reused as a transaction reference.</li>
+<li>Amounts understand Rs / INR / &#8377; / rupees / "/-" and lakh / crore / k (e.g. "2 lakh" &rarr; 200000).</li>
+<li>A full card number is never stored, only its last 4 digits.</li>
+<li>Tested with hand-written examples, because the dataset has no digits.</li>
+</ul>
+
+<h3>5.10 <code>scripts/eval_facts.py</code>: scoring the fact form</h3>
+<p><code>sample</code> drew about 100 VAL rows into <code>data/i4c_cyberguard/c7/facts_gold.csv</code> for you to hand-label. <code>score</code> runs the extractor on rows marked <code>done=y</code> and reports accuracy and hallucination rate for single fields, precision/recall/F1 for list fields, and the % of rows with at least one invented fact.</p>
+
+<!-- ================================================================== -->
+<h2 class="pb">6. What we skipped in C7 (still to do)</h2>
+<div class="warn">
+<b>The fact form has never been scored.</b> <code>facts_gold.csv</code> has <b>0 of 100</b> rows labelled (you chose "evaluate later" on 6 Dec).
+Without it we do not know how often the LLM gets <code>money_lost</code>, <code>methods</code> etc. right.<br>
+<b>Why it matters:</b> C8 uses these facts to switch steps on and off (for example, no bank steps if <code>money_lost=false</code>). A wrong fact means the victim sees the wrong steps.<br>
+<b>How:</b> open the CSV, read <code>text</code>, fill only what the text says (empty = not mentioned; lists separated by <code>;</code>; money_lost yes/no/empty), set <code>done=y</code>, then run <code>.venv/Scripts/python scripts/eval_facts.py score</code>. About 1-2 hours.<br>
+<b>When:</b> not needed for C6; do it before the pipeline rebuild (step 11).</div>
+
+<!-- ================================================================== -->
+<h2>7. C8 step 7: cited playbooks</h2>
+<p>Goal: for any label + fact form, return the exact steps for the <b>citizen</b> and the <b>cyber cell</b>, ordered by urgency, each with an official citation. No LLM, so no hallucination and no cost.</p>
+
+<h3>7.1 <code>app/schemas/playbook.py</code>: the shapes</h3>
+<table>
+<tr><th>Model</th><th>Fields and meaning</th></tr>
+<tr><td><code>Source</code></td><td>authority, title, url (<b>must be https</b>, checked by a validator), verified_on, verified_how (<code>page_text</code> = supporting text read; <code>page_title</code> = page identity confirmed; <code>search_listing</code> = page could not be fetched by script and needs a browser look)</td></tr>
+<tr><td><code>Step</code></td><td>id (CIT-... or CC-...), audience (citizen / cyber_cell), phase (immediate / within_24h / follow_up), priority 1-99, <code>match</code> rules, <code>exclude_labels</code>, text, source key, cite (pinpoint: para, section, rule)</td></tr>
+<tr><td><code>MatchRule</code></td><td><code>labels</code>: list of patterns: exact id, <code>"category/*"</code> or <code>"*"</code>; optional <code>when</code></td></tr>
+<tr><td><code>When</code></td><td>conditions on the fact form: <code>money_lost</code>, <code>methods_any</code>, <code>contact_channel_any</code>, <code>recency_any</code> (all given ones must hold)</td></tr>
+<tr><td><code>SelectedStep</code></td><td>what the pipeline returns: the step text + <code>conditional</code> flag + readable <code>condition</code> + authority, source title, cite, url</td></tr>
+</table>
+<p><code>extra="forbid"</code> everywhere, so a typo in the JSON (e.g. <code>"mony_lost"</code>) is an error instead of being silently ignored.</p>
+
+<h3>7.2 <code>app/data/playbooks/</code>: the data</h3>
+<table>
+<tr><th>File</th><th class="num">Steps</th><th class="num">Citizen</th><th class="num">Cyber cell</th><th>Covers</th></tr>
+<tr><td><code>sources.json</code></td><td colspan="3">34 official sources</td><td>The citation registry (steps refer to it by key, e.g. <code>"ncrp"</code>)</td></tr>
+<tr><td><code>common.json</code></td><td class="num">4</td><td class="num">2</td><td class="num">2</td><td>The few steps for every complaint (kept short on purpose)</td></tr>
+<tr><td><code>financial_fraud.json</code></td><td class="num">24</td><td class="num">15</td><td class="num">9</td><td>7 financial labels + money steps that other crimes get <b>only if money was lost</b></td></tr>
+<tr><td><code>social_media_crime.json</code></td><td class="num">15</td><td class="num">9</td><td class="num">6</td><td>8 social-media labels (non-money steps)</td></tr>
+<tr><td><code>hacking.json</code></td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td>4 hacking labels + ransomware</td></tr>
+<tr><td><code>other_crimes.json</code></td><td class="num">10</td><td class="num">4</td><td class="num">6</td><td>crypto, gambling, trafficking, terrorism, catch-all</td></tr>
+<tr><td><code>sexual_content.json</code></td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td>4 sexual-content labels; replaces "keep screenshots" / "file on NCRP"</td></tr>
+<tr class="total"><td>Total</td><td class="num">79</td><td class="num">43</td><td class="num">36</td><td></td></tr>
+</table>
+<h4>Example step (CIT-FIN-01, simplified)</h4>
+<pre>{ "id": "CIT-FIN-01", "audience": "citizen", "phase": "immediate", "priority": 1,
+  "match": [
+    { "labels": ["financial_fraud/*"] },                         // always for money labels
+    { "labels": ["social_media_crime/job_fraud", "hacking/*", ...],
+      "when":   { "money_lost": true } }                          // others: only if money lost
+  ],
+  "text":  "Call the 1930 cyber crime helpline now, or report at cybercrime.gov.in ...",
+  "source": "ncrp",
+  "cite":  "1930 helpline / NCRP - financial fraud reporting (CFCFRMS)" }</pre>
+
+<h3>7.3 <code>app/services/playbooks.py</code>: the step picker</h3>
+<ul>
+<li><code>load()</code> reads sources + every playbook and <b>validates</b> them: an unknown label pattern, unknown source key, or duplicate step id raises an error. <code>default()</code> caches it (<code>lru_cache</code>).</li>
+<li><code>pattern_matches(pattern, label)</code>: <code>"*"</code> matches all labels, <code>"hacking/*"</code> matches the hacking category, anything else must match exactly.</li>
+<li><b><code>_check_when()</code> uses three-valued logic: YES / NO / UNKNOWN</b>
+ <ul>
+ <li>the fact matches &rarr; YES &rarr; the step is shown normally;</li>
+ <li>the fact is explicitly the opposite (e.g. <code>money_lost=false</code>) &rarr; NO &rarr; the step is <b>removed</b>;</li>
+ <li>the complaint did not mention it (null / empty) &rarr; UNKNOWN &rarr; the step is <b>still shown</b>, marked <i>conditional</i>: "if you lost money ...".</li>
+ </ul>
+ Why: a vague complaint must never hide the golden-hour money steps.</li>
+<li><code>_match()</code>: excluded labels lose first; an unconditional rule or a YES wins outright; otherwise the first UNKNOWN gives a conditional match.</li>
+<li><code>select(label, facts, audience)</code> sorts by <b>phase</b> (immediate &rarr; within_24h &rarr; follow_up), then definite before conditional, then priority.</li>
+<li><code>plan(label, facts)</code> = both audiences: <code>{"citizen": [...], "cyber_cell": [...]}</code>. This is what the future pipeline node will call.</li>
+<li><code>coverage()</code>: for each label, how many steps apply with no facts known.</li>
+</ul>
+<div class="box"><b>Is this RAG?</b> No, on purpose. Choosing steps by label is a <b>deterministic lookup</b>. It is cheaper, it cannot hallucinate, and it is easy to test. RAG will be used where it actually helps (C6: similar past complaints; help questions over the playbooks/FAQ), and it must <b>prove</b> its value through ablations.</div>
+
+<h3>7.4 Phase 1 bugs this fixed</h3>
+<ul>
+<li>A <code>generic</code> tag that attached steps to every case; money "always" steps shown on non-financial crimes; matching by keyword in the complaint text.</li>
+<li>Wrong citations: KYC, credit-report and awareness steps pointed at the 2017 RBI liability circular; RBI Id=12032 is <i>Digital Payment Security Controls</i>, not lending; the 2022 lending guidelines are replaced by the <b>Digital Lending Directions 2025</b> (Id=12848).</li>
+<li>Updated law: under IT Rules 3(2)(b), platforms must now remove intimate-image content within <b>2 hours</b> (was 24 h), in force since 20 Feb 2026 (PIB PRID=2245026).</li>
+<li>CSAM-type content: "<b>do not</b> screenshot or share it" instead of "keep screenshots", and the women/child reporting route on NCRP.</li>
+</ul>
+
+<h3>7.5 <code>scripts/playbook_report.py</code></h3>
+<pre>python scripts/playbook_report.py coverage                         # 29 labels x steps table
+python scripts/playbook_report.py show financial_fraud/upi --money yes
+python scripts/playbook_report.py urls                             # fetch every source URL</pre>
+<p>Coverage now: every label has <b>definite</b> steps for both audiences (e.g. UPI: citizen 7 definite / 14 incl. conditional, cyber cell 6 / 8). Most-cited authorities: I4C 12 steps, RBI 9, CERT-In 9, MITRE ATT&amp;CK 9, MWCD 7, MeitY 6.</p>
+
+<!-- ================================================================== -->
+<h2 class="pb">8. Tests (<code>tests/</code>): 134 passing</h2>
+<p>Run: <code>.venv/Scripts/python -m pytest -q</code> &rarr; <b>134 passed</b> in under a second. No Ollama needed: tests pass a <b>fake LLM</b> function into <code>Classifier(llm=...)</code> / <code>extract_facts(llm=...)</code> (dependency injection).</p>
+<table>
+<tr><th>File</th><th>What it proves</th></tr>
+<tr><td><code>test_taxonomy.py</code></td><td>The menu matches the dataset's 29 ids; every label has a category; the catch-all is last; descriptions are one line</td></tr>
+<tr><td><code>test_classify_extract.py</code></td><td>The schema rejects an invented label; flat shows all 29; two_step needs only 1 call for single-sub categories and offers only that category's subs; shortlist offers only its candidates; fallbacks work; grounding drops unsupported recency/kinds and merges regex results; the form survives an LLM failure; strict schema requires every field</td></tr>
+<tr><td><code>test_identifiers.py</code></td><td>UPI complaint parsed; email &ne; UPI; phone prefixes; Indian amount formats (lakh, /-); card never stored in full; account/IFSC/URL; digit-free text gives nothing; txn id is not a card</td></tr>
+<tr><td><code>test_playbooks.py</code><br>(parametrised over 29 labels, so most of the 134)</td><td>Every label has definite steps for both audiences; every step is fully cited; every source is used and checked; no bank steps when money_lost=false; the three-state money condition; method condition; golden-hour steps first for financial labels; no "keep screenshots" for CSAM-type content; sexual content uses the women/child path; phase order; loader rejects unknown label / unknown source / duplicate id / http URL</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2>9. Data files produced (local only, gitignored)</h2>
+<table>
+<tr><th>Path under <code>data/i4c_cyberguard/</code></th><th>Made by</th><th>Contains</th></tr>
+<tr><td><code>train.csv, test.csv</code></td><td>download</td><td>Raw dataset</td></tr>
+<tr><td><code>clean.csv, clean_report.txt</code></td><td>clean_i4c.py</td><td>102,870 deduplicated rows + flags</td></tr>
+<tr><td><code>labeled.csv, labels_report.txt</code></td><td>build_labels.py</td><td>+ label_cat, label_sub, pool, group_id</td></tr>
+<tr><td><code>split.csv, split_report.txt</code></td><td>split_i4c.py</td><td>id &rarr; train/val/test (FROZEN)</td></tr>
+<tr><td><code>baselines/</code></td><td>baselines.py</td><td>report, per-class F1, test predictions, <code>tfidf_lr.joblib</code>, <code>tfidf_components.joblib</code>, run logs</td></tr>
+<tr><td><code>c7/</code></td><td>eval_c7.py, eval_facts.py</td><td>val predictions + reports per design; <code>facts_gold.csv</code> (to label)</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2>10. Your to-do list before step 8 (C6)</h2>
+<ol>
+<li><b>Browser-check 3 links</b> the script could not fetch: NPCI UPI dispute page (403 to bots), IT Act PDF and BNS PDF on India Code (timed out). If they open and say what the steps claim, change <code>verified_how</code> in <code>sources.json</code>.</li>
+<li><b>Read every playbook step</b>, starting with <code>python scripts/playbook_report.py show financial_fraud/upi --money yes</code>, then each other label.</li>
+<li><b>Confirm on cybercrime.gov.in</b> the "Report Women/Child Related Crime" section and its anonymous option (wording of step CIT-SEX-01).</li>
+<li><b>Learn C7 + C8</b> using this guide: open each file next to its section, then try the quiz below.</li>
+<li>(Before step 11) <b>Hand-label <code>facts_gold.csv</code></b> and run <code>eval_facts.py score</code>.</li>
+</ol>
+
+<!-- ================================================================== -->
+<h2 class="pb">11. Self-quiz (answer without looking, then check the section)</h2>
+<ol>
+<li>Why did we ignore the dataset's own train/test split? (&sect;1)</li>
+<li>How does <code>clean_i4c.py</code> recognise synthetic rows, and why does that work? (&sect;1)</li>
+<li>Two copies of a text say "upi" and one says "ewallet". What happens? And with one "upi" and one "ewallet"? (&sect;1)</li>
+<li>Why were the synthetic rows dropped even from training? (&sect;2.1)</li>
+<li>Explain MinHash in two sentences. What is the 0.7 threshold measuring? (&sect;2.2)</li>
+<li>What does the "group" in StratifiedGroupKFold protect against? Why was group g3719 forced into train? (&sect;3)</li>
+<li>Which is the largest and which the smallest sub-category, and why does that matter for the metric? (&sect;3A)</li>
+<li>Explain precision, recall and F1 using TP / FP / FN. Why is F1 low if only one of them is high? (&sect;3B.1)</li>
+<li>Compute macro-F1 and weighted-F1 for two classes (F1 0.6 with 3,000 rows, F1 0.1 with 10 rows). Which one hides the small class? (&sect;3B.2)</li>
+<li>Why does one complaint change ransomware F1 by about 10 points? (&sect;3B.3)</li>
+<li>What does <code>class_weight="balanced"</code> do, and why did we not undersample or copy rows? (&sect;3B.4)</li>
+<li>Why macro-F1 and not accuracy? What is the majority baseline's accuracy, and why is it still useless? (&sect;4)</li>
+<li>What do C too small / too big mean, and why is C chosen on val, not test? (&sect;4.3)</li>
+<li>Crypto has 443 training rows and F1 0.54; cheating_by_impersonation has 1,853 and F1 0.15. Why? (&sect;4.5)</li>
+<li>Why do we use char n-grams as well as word n-grams? (&sect;4)</li>
+<li>What does Ollama's <code>format=</code> guarantee, and what does it NOT do? (&sect;5.3)</li>
+<li>Why does <code>strict_schema()</code> exist? (&sect;5.3)</li>
+<li>Name the three classifier designs and the best macro-F1 of each. Which one is used now and why? (&sect;5.4, 5.6)</li>
+<li>Why does the LLM confuse vishing / cheating_by_impersonation with upi? (&sect;5.6)</li>
+<li>Why are amounts and phone numbers extracted by regex and not by the LLM? (&sect;5.7)</li>
+<li>The LLM says <code>recency = "today_or_yesterday"</code> but the text has no time word. What happens? (&sect;5.8)</li>
+<li>What is the difference between <code>money_lost = null</code> and <code>money_lost = false</code> for the playbook picker? (&sect;7.3)</li>
+<li>What does <code>"hacking/*"</code> match? What does <code>exclude_labels</code> do? (&sect;7.3)</li>
+<li>Why is the playbook lookup NOT RAG, and where will RAG be used? (&sect;7.3)</li>
+<li>How can the tests run with no Ollama server? (&sect;8)</li>
+<li>Which file would you change to add a 30th label, and which tests would fail first? (&sect;5.1, 2.1, 8)</li>
+<li>What is still missing before we can claim the fact form is reliable? (&sect;6)</li>
+</ol>
+
+<h2>12. Glossary</h2>
+<table>
+<tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td>NCRP / I4C</td><td>National Cyber Crime Reporting Portal (cybercrime.gov.in), run by the Indian Cyber Crime Coordination Centre, MHA. 1930 = its helpline.</td></tr>
+<tr><td>Boilerplate</td><td>The bank-forwarded "please hold reverse ... take necessary action" template text.</td></tr>
+<tr><td>Catch-all</td><td><code>other_cyber_crime/general</code>: complaints that fit no specific class.</td></tr>
+<tr><td>Jaccard similarity</td><td>|A &cap; B| / |A &cup; B| of two sets (here: word 3-gram sets).</td></tr>
+<tr><td>MinHash / LSH</td><td>A fast estimate of Jaccard / a bucketing trick to find likely-similar pairs without comparing all pairs.</td></tr>
+<tr><td>Stratified / grouped split</td><td>Same class mix in every split / whole groups stay on one side.</td></tr>
+<tr><td>TF-IDF</td><td>Word weight = how often it appears in this text &times; how rare it is across all texts.</td></tr>
+<tr><td>Macro-F1</td><td>Average of per-class F1, every class weighted equally.</td></tr>
+<tr><td>recall@k</td><td>% of rows whose true label is among the model's top k guesses.</td></tr>
+<tr><td>Constrained decoding</td><td>The LLM's output is forced to fit a grammar/JSON schema (enum = fixed choices).</td></tr>
+<tr><td>Grounding (here)</td><td>Keep an LLM-extracted fact only if the text itself supports it.</td></tr>
+<tr><td>Pydantic</td><td>Python library that defines data shapes and validates them (used for every schema).</td></tr>
+<tr><td>Golden hour</td><td>The first hours after a fraud, when reporting to 1930 can still freeze the money.</td></tr>
+<tr><td>Coming next: BM25, RRF, rerank (C6)</td><td>Keyword search score; Reciprocal Rank Fusion (merges two ranked lists by 1/(60+rank)); a second model re-sorts the top hits.</td></tr>
+</table>
+
+</body>
+</html>

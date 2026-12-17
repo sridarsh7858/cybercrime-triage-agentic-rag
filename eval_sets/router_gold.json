@@ -1,0 +1,59 @@
+{
+  "_note": "Hand-written synthetic messages for the C5 router (not from the I4C dataset). 15 per intent, English + Hinglish. Real VAL complaints are added by scripts/eval_router.py as extra 'complaint' rows.",
+  "small_talk": [
+    "hi", "hello there", "Namaste", "good morning", "thanks a lot", "thank you so much for the help",
+    "ok", "who are you?", "what can you do", "hii", "bye", "are you a bot or a real person",
+    "kaise ho", "helo sir", "you are very helpful"
+  ],
+  "help_question": [
+    "how do I block my debit card",
+    "what is the cyber crime helpline number",
+    "how can I report a fake profile on instagram",
+    "where do I file a cybercrime complaint online",
+    "what should I do if I shared my OTP by mistake",
+    "how to check how many sim cards are issued on my aadhaar",
+    "what is the time limit to report an unauthorised transaction to my bank",
+    "how do I complain to the RBI ombudsman",
+    "which website to report fraud calls",
+    "cyber complaint kaise kare",
+    "how to get my hacked instagram account back",
+    "what happens after I file a complaint on cybercrime.gov.in",
+    "how can I protect my parents from upi scams",
+    "kahan report kare online fraud",
+    "what is digital arrest"
+  ],
+  "scam_check": [
+    "I got an SMS saying my electricity connection will be cut tonight, call this number. Is this a scam?",
+    "is this link safe? bit.ly/kyc-update-sbi",
+    "someone on whatsapp is offering a part time job liking youtube videos for 500 per task, is it genuine",
+    "got a call saying my parcel has drugs and I am under digital arrest, is this real?",
+    "a message says I won a lottery of 25 lakh and need to pay processing fee, is it fake",
+    "should I pay the 99 rupees registration fee for this work from home job",
+    "is this fraud? they want me to install anydesk to fix my refund",
+    "my friend messaged asking urgent money on a new number, is it a scam",
+    "ye message fraud hai kya? aapka KYC expire ho gaya hai link pe click kare",
+    "received a QR code to receive payment for my olx item, is this safe",
+    "an email says my netflix account is on hold and asks for card details, is it genuine",
+    "should I trust this crypto trading group promising 30 percent monthly returns",
+    "someone says they are from TRAI and my number will be blocked in 2 hours. is this real",
+    "is it safe to share my aadhaar photo with a loan app",
+    "scam hai kya ye? customs officer bol raha hai gift ke liye duty pay karo"
+  ],
+  "complaint": [
+    "Rs 20000 was debited from my account after I scanned a QR code sent by a buyer on OLX",
+    "my instagram account was hacked and the hacker is asking money from my followers",
+    "someone created a fake facebook profile with my photos and is messaging my friends",
+    "I paid 50000 for a part time task job on telegram and they blocked me",
+    "mere account se 15000 kat gaye bina OTP diye",
+    "a man is sending me obscene messages and threatening to leak my photos",
+    "I was told I am under digital arrest by a fake CBI officer and transferred 2 lakh",
+    "my email was hacked and my business clients received a fake invoice with changed bank details",
+    "I invested 3 lakh in a crypto trading app and now I cannot withdraw",
+    "loan app agents are calling my contacts and sending morphed photos",
+    "after a call from fake customer care, money was deducted from my credit card",
+    "someone is posting hate messages about my community using my name",
+    "my phone sim stopped working and then 80000 was withdrawn from my bank",
+    "I got cheated on a matrimonial site, the person took 1 lakh for a fake emergency",
+    "the seller on an instagram page took payment for a phone and never delivered"
+  ]
+}

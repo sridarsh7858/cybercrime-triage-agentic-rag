@@ -67,11 +67,23 @@ def prepare_text(text: str) -> str:
     return " ".join(words[: config.MAX_COMPLAINT_WORDS])
 
 
+def format_examples(examples: list[tuple[str, str]] | None, words: int = 60) -> str:
+    """Similar past complaints (C6 retrieval) as few-shot hints for the prompt."""
+    if not examples:
+        return ""
+    lines = ["Similar past complaints and the label officers gave them "
+             "(hints only, the new complaint may differ):"]
+    for i, (ex_text, ex_label) in enumerate(examples, 1):
+        snippet = " ".join(ex_text.split()[:words])
+        lines.append(f"{i}. [{ex_label}] {snippet}")
+    return "\n".join(lines) + "\n\n"
+
+
 def _ask(text: str, options: list[str], *, menu: str, what: str, what_plural: str,
-         field_name: str, llm) -> tuple[str, str]:
+         field_name: str, llm, examples: list[tuple[str, str]] | None = None) -> tuple[str, str]:
     rule = CATCH_ALL_RULE if any(o.startswith("other_cyber_crime") for o in options) else ""
     system = SYSTEM.format(what=what, what_plural=what_plural, options=menu, catch_all_rule=rule)
-    user = f"Complaint:\n<<<\n{prepare_text(text)}\n>>>"
+    user = f"{format_examples(examples)}Complaint:\n<<<\n{prepare_text(text)}\n>>>"
     reply = llm(system, user, _choice_schema(options, field_name))
     return getattr(reply, field_name), reply.reason
 
@@ -83,7 +95,11 @@ class Classifier:
             raise ValueError("mode='shortlist' needs a shortlister (TF-IDF model)")
         self.mode, self.shortlister, self.k, self.llm = mode, shortlister, k, llm
 
-    def classify(self, text: str) -> Classification:
+    def classify(self, text: str, *, extra_candidates: list[str] | None = None,
+                 examples: list[tuple[str, str]] | None = None) -> Classification:
+        """extra_candidates / examples come from C6 retrieval (shortlist mode only):
+        the labels of similar past cases join the TF-IDF top-k, and the cases
+        themselves are shown to the LLM as few-shot hints."""
         candidates: list[str] = []
         try:
             if self.mode == "flat":
@@ -92,9 +108,12 @@ class Classifier:
             if self.mode == "two_step":
                 return self._two_step(text)
             candidates = self.shortlister(text, self.k)
+            for extra in extra_candidates or []:
+                if extra in taxonomy.LABEL_IDS and extra not in candidates:
+                    candidates.append(extra)
             label, reason = _ask(text, candidates, menu=taxonomy.menu(candidates),
                                  what="label", what_plural="Labels", field_name="label",
-                                 llm=self.llm)
+                                 llm=self.llm, examples=examples)
             return Classification(label, reason, mode="shortlist", candidates=candidates)
         except LLMError as e:
             return self._fallback(text, str(e), candidates)

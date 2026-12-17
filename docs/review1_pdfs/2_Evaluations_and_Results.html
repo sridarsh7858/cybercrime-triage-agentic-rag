@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Evaluations and Results</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>Evaluations and Results</h1>
+<div class="sub">Every test we ran so far, with the score; the TF-IDF baseline; fine-tuning in depth; the IIT Kanpur paper; and how we will evaluate the RAG (not done yet).</div>
+
+<h2>1. Metrics in plain words</h2>
+<table>
+<tr><th>Metric</th><th>Meaning</th></tr>
+<tr><td>Accuracy</td><td>Out of all complaints, how many got the right label.</td></tr>
+<tr><td>Precision (for one class)</td><td>Of the complaints we called "UPI fraud", how many really were.</td></tr>
+<tr><td>Recall (for one class)</td><td>Of the real "UPI fraud" complaints, how many we found.</td></tr>
+<tr><td>F1</td><td>One number that balances precision and recall (their harmonic mean). 1.0 is perfect.</td></tr>
+<tr><td>Macro-F1</td><td>Average F1 over all classes, each class counts the same. Small classes matter as much as big ones. Hard metric.</td></tr>
+<tr><td>Weighted-F1</td><td>Average F1 weighted by class size. Close to accuracy when one class is big. IIT Kanpur reports this.</td></tr>
+<tr><td>hit@k</td><td>Did at least one correct item appear in the top k search results?</td></tr>
+<tr><td>MRR (Mean Reciprocal Rank)</td><td>1 / position of the first correct result, averaged. 1.0 = always first, 0.5 = usually second.</td></tr>
+<tr><td>Recall@k (shortlist)</td><td>Is the right label among the top k candidates?</td></tr>
+</table>
+<div class="key"><b>Our fairness rules:</b> train on TRAIN only; choose every setting (C, epochs, weights) on VALIDATION; score TEST <b>once</b> at the end. The search index is built from TRAIN rows only, so a test complaint can never find itself.</div>
+
+<h2>2. All evaluations so far (summary)</h2>
+<table>
+<tr><th>#</th><th>What we tested</th><th>Data</th><th>Main result</th></tr>
+<tr><td>1</td><td>Majority class (always say "UPI fraud")</td><td>Test 13,406, 29 sub-types</td><td>accuracy 23.7%, macro-F1 0.013 (the floor)</td></tr>
+<tr><td>2</td><td>TF-IDF + Logistic Regression</td><td>Test 13,406, 29 sub-types</td><td>accuracy <b>46.2%</b>, macro-F1 <b>0.301</b>, weighted-F1 0.476; category accuracy <b>65.1%</b></td></tr>
+<tr><td>3</td><td>LLM alone (Llama 3.2 3B) picks the label</td><td>Val sample 627</td><td>macro-F1 0.162 (flat), 0.173 (two-step), 0.195 (shortlist of 5)</td></tr>
+<tr><td>4</td><td>Phase 1 approach: retrieval + LLM</td><td>Val sample 627</td><td>sub-type accuracy <b>35.6%</b>, macro-F1 0.259; category accuracy <b>60.4%</b>, category weighted-F1 0.576. (TF-IDF on same rows: 43.4% / 0.329)</td></tr>
+<tr><td>5</td><td>Similar-case search (BM25 / vector / hybrid / rerank)</td><td>Val sample 627</td><td>hybrid best: hit@4 <b>57.4%</b>, MRR 0.44</td></tr>
+<tr><td>6</td><td>Request type (chat / help / scam / complaint)</td><td>100 messages</td><td>accuracy <b>95%</b>, 0 complaints lost</td></tr>
+<tr><td>7</td><td>Fact reading by LLM (old fact form)</td><td>100 val rows, silver labels</td><td>money lost 80% correct; platforms F1 0.71</td></tr>
+<tr><td>8</td><td>Regex for phone / UPI / link / account</td><td>25 test complaints</td><td>precision 100%, recall 95%</td></tr>
+<tr><td>9</td><td>Fine-tuned HingRoBERTa, run 1</td><td>Our split, test 13,406, 29 sub-types</td><td>accuracy 50.1%, macro-F1 0.310, weighted-F1 0.491; category accuracy 66.7%</td></tr>
+<tr><td>10</td><td>Run 1 + retrieval vote (fusion)</td><td>Same</td><td>accuracy 51.6%, macro-F1 0.313, category accuracy 69.5%</td></tr>
+<tr><td>11</td><td>Fine-tuned HingRoBERTa, run 3 (IIT Kanpur protocol)</td><td>Their split, test 29,067, 14 categories</td><td>accuracy <b>74.03%</b>, weighted-F1 0.730, macro-F1 0.398</td></tr>
+<tr><td>12</td><td>Run 3 + retrieval vote (fusion)</td><td>Same</td><td>accuracy <b>75.20%</b>, weighted-F1 <b>0.733</b>, macro-F1 0.415 (IIT Kanpur: 74.41% / 0.715)</td></tr>
+<tr><td>13</td><td>Automated code tests (pytest)</td><td>Whole app</td><td>210 tests, all pass</td></tr>
+<tr><td>14</td><td>RAG for advice, scam check, priority</td><td>-</td><td><b>Not yet evaluated</b> (plan in section 7)</td></tr>
+</table>
+<p class="small">Two different splits: "our split" (29 sub-types, near-duplicates kept on one side, used by the app) and "IIT Kanpur protocol" (14 categories, their train/test files, used only to compare with the paper). Numbers from different splits must not be compared with each other.</p>
+
+<h2 class="pb">3. Baseline: TF-IDF + Logistic Regression</h2>
+<h3>How it works</h3>
+<ul>
+<li><b>TF-IDF</b> turns each complaint into a long list of numbers: one per word or word piece. A word gets a high number if it appears often in this complaint but rarely in others ("otp", "upi", "instagram"). We used 330,748 features (words, word pairs and character pieces).</li>
+<li><b>Logistic Regression</b> learns one weight per feature per class, and picks the class with the highest score. Fast, simple, explainable.</li>
+<li><b>C</b> controls how strongly the model is held back from overfitting (smaller C = simpler model). Tuned on validation:</li>
+</ul>
+<table>
+<tr><th>C</th><th class="n">0.5</th><th class="n">1</th><th class="n">2</th><th class="n">4</th><th class="n">8</th></tr>
+<tr><td>Val macro-F1</td><td class="n">0.3047</td><td class="n">0.3136</td><td class="n"><b>0.3177</b></td><td class="n">0.3148</td><td class="n">0.3113</td></tr>
+</table>
+<h3>Test result (scored once, 13,406 rows)</h3>
+<table>
+<tr><th>Model</th><th class="n">Macro-F1</th><th class="n">Macro-F1 without "other"</th><th class="n">Accuracy</th></tr>
+<tr><td>Majority class</td><td class="n">0.013</td><td class="n">0.016</td><td class="n">23.7%</td></tr>
+<tr><td>TF-IDF + LogReg (C=2)</td><td class="n">0.301</td><td class="n">0.322</td><td class="n">46.2%</td></tr>
+</table>
+<p>Best classes: card / SIM swap 0.69, internet banking 0.61, UPI 0.60. Zero F1: cyber terrorism and cyber trafficking (few rows, and their texts are mostly loan-app blackmail, so the labels are noisy).</p>
+<h3>Learning curve: does more data help?</h3>
+<table>
+<tr><th>Share of training data</th><th class="n">10%</th><th class="n">25%</th><th class="n">50%</th><th class="n">75%</th><th class="n">100%</th></tr>
+<tr><td>Val macro-F1</td><td class="n">0.238</td><td class="n">0.278</td><td class="n">0.296</td><td class="n">0.308</td><td class="n">0.317</td></tr>
+<tr><td>Val accuracy</td><td class="n">45.5%</td><td class="n">46.5%</td><td class="n">45.1%</td><td class="n">45.7%</td><td class="n">46.3%</td></tr>
+</table>
+<p>Accuracy stays flat: more of the same data does not help much. The limit is the noisy labels and the method, which is why we moved to a fine-tuned language model.</p>
+
+<h2>4. LLM classification (the Phase 1 way)</h2>
+<p>Llama 3.2 (3B) through Ollama, forced to answer with one label from the fixed list (JSON schema with the 29 labels), so 0% invalid labels. 627 validation complaints, at least 10 per class.</p>
+<table>
+<tr><th>Method</th><th class="n">Macro-F1</th><th class="n">Sub-type acc.</th><th class="n">Category acc.</th></tr>
+<tr><td>LLM flat (choose from all 29)</td><td class="n">0.162</td><td class="n">24.4%</td><td class="n">-</td></tr>
+<tr><td>LLM two-step (category, then sub-type)</td><td class="n">0.173</td><td class="n">20.1%</td><td class="n">-</td></tr>
+<tr><td>LLM chooses from TF-IDF top-5 shortlist</td><td class="n">0.195</td><td class="n">23.8%</td><td class="n">-</td></tr>
+<tr><td>LLM + shortlist + similar retrieved cases (Phase 1 architecture)</td><td class="n">0.259</td><td class="n">35.6%</td><td class="n">60.4%</td></tr>
+<tr><td>TF-IDF alone on the same rows</td><td class="n"><b>0.329</b></td><td class="n"><b>43.4%</b></td><td class="n">-</td></tr>
+</table>
+<p>Lesson: retrieval helps the LLM a lot (0.195 to 0.259), but the LLM still loses to a simple trained model. The LLM reads meaning ("someone pretended to be a bank officer" = vishing) while NCRP labels follow the payment channel (UPI, card). So: train a model for labels, use the LLM to read and write.</p>
+
+<h2>5. Search (retrieval) for similar past cases</h2>
+<p>Index = 66,640 TRAIN complaints (max 3 per near-duplicate group). Query = a validation complaint. "Correct" = a retrieved case has the same sub-type.</p>
+<table>
+<tr><th>Mode</th><th class="n">hit@4</th><th class="n">MRR@4</th><th class="n">kNN vote macro-F1</th><th class="n">ms per query (CPU)</th></tr>
+<tr><td>BM25 (keyword)</td><td class="n">0.552</td><td class="n">0.416</td><td class="n">0.221</td><td class="n">1</td></tr>
+<tr><td>Vector (meaning, nomic)</td><td class="n">0.561</td><td class="n">0.418</td><td class="n">0.234</td><td class="n">38</td></tr>
+<tr><td><b>Hybrid (BM25 + vector, RRF)</b></td><td class="n"><b>0.574</b></td><td class="n"><b>0.440</b></td><td class="n">0.225</td><td class="n">26</td></tr>
+<tr><td>Hybrid + reranker</td><td class="n">0.566</td><td class="n">0.423</td><td class="n">0.227</td><td class="n">1,977</td></tr>
+</table>
+<p>Hybrid is best. The reranker (trained on question-to-passage search) does not help complaint-to-complaint search and is 75 times slower, so it is not used here; it is used for finding official steps (question-to-passage), where it fits.</p>
+
+<h2>6. Other components already measured</h2>
+<h3>Request type (router), 100 messages (60 written, 40 real complaints)</h3>
+<table>
+<tr><th>Class</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th></tr>
+<tr><td>Chat (small talk)</td><td class="n">1.00</td><td class="n">0.93</td><td class="n">0.97</td></tr>
+<tr><td>Help question</td><td class="n">0.93</td><td class="n">0.93</td><td class="n">0.93</td></tr>
+<tr><td>Scam check</td><td class="n">0.83</td><td class="n">1.00</td><td class="n">0.91</td></tr>
+<tr><td>Complaint</td><td class="n">0.98</td><td class="n">0.95</td><td class="n">0.96</td></tr>
+</table>
+<p>Overall 95% (rules alone 92%). 72% decided by rules without the LLM. No complaint was sent to chat or help (the dangerous mistake); 3 went to scam check.</p>
+<h3>Fact reading by the LLM (100 validation rows, labels made by us = "silver")</h3>
+<p>money lost: 80% correct (wrongly says yes 15%); contact channel 68%; recency 78%; platforms F1 0.71; actions already taken F1 0.63. Never said "no money lost" when money was lost. Still 79 of 100 rows had at least one unsupported fact, so the new design keeps only grounded facts and the safety check does not trust the LLM.</p>
+<h3>Identifier regex (25 complaints with digits)</h3>
+<p>Precision 100%, recall 95%. Misses "50k" written without "Rs".</p>
+
+<h2 class="pb">7. Fine-tuning in depth</h2>
+<h3>7.1 What fine-tuning means</h3>
+<p>A pre-trained language model has already read huge amounts of text and knows the language. Fine-tuning = continue training it on our labelled complaints so it learns our task. We add a small "head" (one layer) on top that outputs a score for each crime type.</p>
+
+<h3>7.2 The model</h3>
+<ul>
+<li><b>HingRoBERTa</b> (<code>l3cube-pune/hing-roberta</code>), by L3Cube Pune: an XLM-RoBERTa model further trained on Hindi-English mixed (Hinglish) text. 278 million parameters.</li>
+<li>Chosen because complaints are Hinglish, it is the best model in the IIT Kanpur paper, and it fits a 4 GB GPU. MuRIL could not even overfit 64 rows in a sanity test; mBERT and HingRoBERTa could.</li>
+<li><b>Two heads</b> on the [CLS] vector (the sentence summary): a sub-type head (main) and a category head. Loss = sub-type loss + 0.5 &times; category loss.</li>
+</ul>
+
+<h3>7.3 Settings (hyperparameters)</h3>
+<table>
+<tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+<tr><td>Max length</td><td>256 tokens</td><td>Median complaint is 66 tokens; only 3.2% are cut</td></tr>
+<tr><td>Batch</td><td>8 &times; 4 accumulation = 32</td><td>8 fit in GPU memory; gradients added over 4 batches act like a batch of 32</td></tr>
+<tr><td>Learning rate</td><td>3e-5 encoder, 1e-3 heads</td><td>Gentle on the pre-trained part, faster on the new heads</td></tr>
+<tr><td>Optimizer</td><td>AdamW, weight decay 0.01</td><td>Standard for transformers</td></tr>
+<tr><td>Schedule</td><td>Linear, 10% warm-up</td><td>Start slow, then decrease the learning rate to 0</td></tr>
+<tr><td>Class weights</td><td>1 / &radic;(class count)</td><td>Rare classes count more in the loss, without overdoing it</td></tr>
+<tr><td>Frozen word embeddings</td><td>yes (86M of 278M parameters trained)</td><td>Saves GPU memory; the vocabulary table is already good</td></tr>
+<tr><td>Epochs</td><td>up to 5, early stop (patience 1)</td><td>Stop when validation stops improving</td></tr>
+<tr><td>Seed</td><td>42</td><td>Repeatable results</td></tr>
+</table>
+
+<h3>7.4 GPU and CUDA</h3>
+<ul>
+<li><b>CUDA</b> is NVIDIA's software that lets PyTorch run on the graphics card (GPU), which is about 20 to 50 times faster than the CPU for this work.</li>
+<li>Hardware: laptop <b>RTX 3050, 4 GB</b>. We installed the CUDA build of PyTorch (2.x + cu130) through <code>uv</code>.</li>
+<li>To fit in 4 GB: <b>bf16</b> (16-bit numbers instead of 32-bit, half the memory), <b>gradient checkpointing</b> (recompute some values instead of storing them), frozen embeddings, batch 8. Peak GPU memory: <b>2.0 GB</b>.</li>
+<li>Speed: about 6 batches per second, about 25 minutes per epoch (8,588 batches).</li>
+<li>Problems and fixes: crashes in epoch 2 ("CUDA out of memory" / CUBLAS errors) were caused by the laptop's <b>system RAM</b> being full (another app used 12 of 15 GB). Fixes: save a resume point every 2,000 batches (<code>last.pt</code>), a <code>--resume</code> option, and a watchdog script that restarts a crashed or stuck run.</li>
+</ul>
+
+<h3>7.5 Run 1: our split, 29 sub-types (the model used in the app)</h3>
+<table>
+<tr><th>Epoch</th><th class="n">Val macro-F1</th><th class="n">Val weighted-F1</th><th class="n">Val accuracy</th><th class="n">Val category acc.</th></tr>
+<tr><td>1</td><td class="n">0.298</td><td class="n">0.474</td><td class="n">47.9%</td><td class="n">67.3%</td></tr>
+<tr><td><b>2 (best)</b></td><td class="n"><b>0.336</b></td><td class="n">0.498</td><td class="n">50.8%</td><td class="n">66.8%</td></tr>
+<tr><td>3</td><td class="n">0.328</td><td class="n">0.502</td><td class="n">51.1%</td><td class="n">70.2%</td></tr>
+<tr><td>4 (early stop)</td><td class="n">0.323</td><td class="n">0.503</td><td class="n">50.4%</td><td class="n">69.9%</td></tr>
+</table>
+<p><b>Test (once):</b> macro-F1 0.310, weighted-F1 0.491, accuracy 50.1%, category accuracy 66.7% (67.9% when the sub-type is mapped to its category). Beats TF-IDF (0.301 / 46.2%). With the retrieval vote: macro-F1 0.313, accuracy 51.6%, category accuracy 69.5%.</p>
+
+<h3>7.6 Run 3: IIT Kanpur protocol, 14 categories (for the comparison)</h3>
+<table>
+<tr><th>Epoch</th><th class="n">Val accuracy</th><th class="n">Val weighted-F1</th><th class="n">Val macro-F1</th><th class="n">Minutes</th></tr>
+<tr><td>1</td><td class="n">73.8%</td><td class="n">0.717</td><td class="n">0.350</td><td class="n">26</td></tr>
+<tr><td>2</td><td class="n">73.0%</td><td class="n">0.725</td><td class="n">0.390</td><td class="n">27</td></tr>
+<tr><td><b>3 (best)</b></td><td class="n"><b>74.1%</b></td><td class="n"><b>0.732</b></td><td class="n"><b>0.400</b></td><td class="n">41</td></tr>
+<tr><td>4</td><td class="n">72.9%</td><td class="n">0.726</td><td class="n">0.389</td><td class="n">25</td></tr>
+<tr><td>5</td><td class="n">73.3%</td><td class="n">0.731</td><td class="n">0.398</td><td class="n">25</td></tr>
+</table>
+<p><b>Test (29,067 rows, once):</b> accuracy <b>74.03%</b>, weighted-F1 <b>0.730</b>, macro-F1 0.398. On real complaints only (without the synthetic Cyber Attack rows, which are scored perfectly): accuracy 72.85%, weighted-F1 0.718.</p>
+<table>
+<tr><th>Category</th><th class="n">Test F1</th><th class="n">Test rows</th><th>Category</th><th class="n">Test F1</th><th class="n">Test rows</th></tr>
+<tr><td>Cyber attack (synthetic)</td><td class="n">1.00</td><td class="n">1,261</td><td>Ransomware</td><td class="n">0.38</td><td class="n">18</td></tr>
+<tr><td>Financial fraud</td><td class="n">0.87</td><td class="n">17,618</td><td>Sexually obscene material</td><td class="n">0.29</td><td class="n">650</td></tr>
+<tr><td>Social media crime</td><td class="n">0.58</td><td class="n">4,122</td><td>Online gambling</td><td class="n">0.26</td><td class="n">134</td></tr>
+<tr><td>Cryptocurrency crime</td><td class="n">0.57</td><td class="n">164</td><td>Rape / gang rape content</td><td class="n">0.23</td><td class="n">87</td></tr>
+<tr><td>CSAM</td><td class="n">0.43</td><td class="n">119</td><td>Cyber terrorism</td><td class="n">0.10</td><td class="n">52</td></tr>
+<tr><td>Any other cyber crime</td><td class="n">0.41</td><td class="n">3,662</td><td>Sexually explicit act</td><td class="n">0.05</td><td class="n">527</td></tr>
+<tr><td>Hacking</td><td class="n">0.39</td><td class="n">592</td><td>Cyber trafficking</td><td class="n">0.00</td><td class="n">61</td></tr>
+</table>
+
+<h3>7.7 Retrieval vote on top of run 3 (late fusion)</h3>
+<p>p(final) = a &times; p(model) + (1 &minus; a) &times; p(vote of k nearest TRAIN complaints). a and k tuned on validation; test scored once. Index: 68,700 TRAIN complaints.</p>
+<table>
+<tr><th>System</th><th>a, k</th><th class="n">Test accuracy</th><th class="n">Weighted-F1</th><th class="n">Macro-F1</th></tr>
+<tr><td>Fine-tuned model alone</td><td>-</td><td class="n">74.02%</td><td class="n">0.730</td><td class="n">0.398</td></tr>
+<tr><td>Vote alone (BM25)</td><td>0, 3</td><td class="n">69.58%</td><td class="n">0.687</td><td class="n">0.335</td></tr>
+<tr><td><b>Model + vote (BM25), tuned on val F1</b></td><td>0.6, 5</td><td class="n"><b>75.20%</b></td><td class="n"><b>0.733</b></td><td class="n"><b>0.415</b></td></tr>
+<tr><td>Model + vote (BM25), tuned on val accuracy</td><td>0.5, 20</td><td class="n">75.48%</td><td class="n">0.730</td><td class="n">0.393</td></tr>
+<tr><td>Model + vote (model's own embeddings)</td><td>0.4, 20</td><td class="n">75.25%</td><td class="n">0.732</td><td class="n">0.409</td></tr>
+<tr><td>IIT Kanpur paper (HingRoBERTa)</td><td>-</td><td class="n">74.41%</td><td class="n">0.715</td><td class="n">-</td></tr>
+</table>
+
+<h2 class="pb">8. The IIT Kanpur paper</h2>
+<ul>
+<li>arXiv <b>2412.16614</b>, from IIT Kanpur, on the same IndiaAI CyberGuard 2024 dataset.</li>
+<li>Task: classify complaints into the <b>14 categories</b>. They compared several models; <b>HingRoBERTa</b> was best: accuracy <b>74.41%</b>, weighted-F1 <b>71.49</b>. They also used LLaMA to create extra training text for rare classes (augmentation).</li>
+<li>Their cleaning: drop empty rows and exact duplicate rows, drop "Report Unlawful Content". We reproduced it exactly: <b>85,875</b> train rows, and every category count matches their Table IV.</li>
+<li>Our replication: 20% of their train file (stratified) as validation (17,175), their test file as test (29,067).</li>
+<li><b>Weak point of their protocol (we found it):</b> 10.8% of test texts are identical to a training text. A model (and especially retrieval) can "remember" those. Before the paper we will report fusion again on the non-duplicate test rows only.</li>
+<li>Also: the Cyber Attack category is synthetic (LLM-written, very different style), so every model scores 1.0 on it, which raises the average.</li>
+</ul>
+<div class="key">Honest claim we can make now: <b>on their exact data and split, our fine-tuned model matches them (74.03% vs 74.41%) without augmentation, and the retrieval vote lifts it to 75.20% accuracy and 0.733 weighted-F1, above their 74.41% / 0.715.</b> To be confirmed on non-duplicate test rows.</div>
+
+<h2>9. RAG evaluation: not done yet, how we will do it</h2>
+<p>RAG has two parts to test: <b>(1) did search find the right passages?</b> and <b>(2) did the LLM write a correct, faithful, cited answer?</b></p>
+
+<h3>9.1 Build a gold set first</h3>
+<ul>
+<li>About <b>100 complaints</b> from validation/test, 3 to 4 per sub-type, plus a few Hinglish and screenshot ones.</li>
+<li>For each, write down the <b>correct step ids</b> from our playbooks (must-have and acceptable), and facts like "money lost: yes".</li>
+<li>Have a second person label 20 of them and measure agreement (<b>Cohen's kappa</b>; above 0.6 is good).</li>
+</ul>
+
+<h3>9.2 Metrics for search (retrieval)</h3>
+<table>
+<tr><th>Metric</th><th>Question it answers</th></tr>
+<tr><td>Recall@k</td><td>Of the correct steps, how many are in the top k retrieved?</td></tr>
+<tr><td>Precision@k</td><td>Of the top k retrieved, how many are correct?</td></tr>
+<tr><td>MRR</td><td>How high is the first correct step?</td></tr>
+<tr><td>nDCG@k</td><td>Are the most important steps near the top? (rewards good ordering)</td></tr>
+</table>
+<p>Compare BM25 vs vector vs hybrid vs hybrid + reranker, as we did for similar cases.</p>
+
+<h3>9.3 Metrics for the written answer (generation)</h3>
+<table>
+<tr><th>Metric</th><th>Meaning</th><th>How to measure</th></tr>
+<tr><td>Step precision / recall</td><td>Steps given vs the gold steps</td><td>Compare cited step ids with the gold list (automatic)</td></tr>
+<tr><td>Citation validity</td><td>Every citation points to a passage we retrieved</td><td>Automatic (should be 100% by design)</td></tr>
+<tr><td>Faithfulness (citation support)</td><td>Does the cited passage really say what the sentence says?</td><td>Human check, or an LLM judge checked by a human on 20%</td></tr>
+<tr><td>Uncited action rate</td><td>Sentences telling the user to do something without a source</td><td>Automatic + human; target 0</td></tr>
+<tr><td>Invented number rate</td><td>Phone numbers, amounts, days not in any source</td><td>Automatic number check</td></tr>
+<tr><td>Must-show recall</td><td>1930 shown whenever money was lost; CSAM "do not share" rule shown</td><td>Automatic; target 100%</td></tr>
+<tr><td>Harmful advice</td><td>Any step that could hurt the victim (e.g. "screenshot the CSAM")</td><td>Human; target 0</td></tr>
+<tr><td>Fallback rate</td><td>How often the safety check had to show the steps word for word</td><td>Automatic</td></tr>
+<tr><td>Answer relevance / clarity</td><td>Is it about this complaint and easy to follow?</td><td>Human score 1 to 3</td></tr>
+<tr><td>Latency and cost</td><td>Seconds and $ per complaint</td><td>Logs and AWS Cost Explorer</td></tr>
+</table>
+<p>Tool option: <b>RAGAS</b> (open-source library) gives faithfulness, answer relevancy, context precision and context recall using an LLM as judge; we still check a sample by hand.</p>
+
+<h3>9.4 Ablation (the comparison table for the paper)</h3>
+<table>
+<tr><th>System</th><th>What it is</th></tr>
+<tr><td>A. Rules</td><td>Playbook lookup by crime type, steps shown word for word (no LLM)</td></tr>
+<tr><td>B. RAG</td><td>Search + LLM writes the advice, no safety check</td></tr>
+<tr><td>C. RAG + safety</td><td>Our final design</td></tr>
+</table>
+<p>Also: local Llama 3.2 vs Bedrock Nova (Micro / Lite) vs Claude Haiku on the same 100 complaints (Haiku once, it costs more).</p>
+
+<h3>9.5 Other parts still to evaluate</h3>
+<ul>
+<li><b>Scam check</b>: about 100 labelled messages (real scam SMS, normal messages, Hinglish). Metrics: precision, recall, F1 for "scam", and the <b>false-safe rate</b> (scam called safe), the most important number. Rules-only vs rules + light LLM.</li>
+<li><b>Help answers</b>: about 20 to 40 questions; tune the relevance threshold; check correctness by hand.</li>
+<li><b>Priority</b>: ask officers to rank 30 to 50 complaints; compare with our score (<b>Spearman correlation</b>, kappa).</li>
+<li><b>Classifier</b>: re-score fusion on non-duplicate test rows; <b>95% confidence intervals</b> by bootstrap (re-sample the test set 1,000 times); <b>McNemar test</b> to show model + vote is significantly better than the model alone.</li>
+<li><b>End-to-end check</b>: one complaint per sub-type (all 29), locally and on AWS: correct type, steps, every step cited.</li>
+</ul>
+
+</body></html>

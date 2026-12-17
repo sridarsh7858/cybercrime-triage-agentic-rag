@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Project Guide and Speaker Script</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>Cybercrime Triage AI: Project Guide and Speaker Script</h1>
+<div class="sub">Phase 2, Review 1. Everything you need to know about the project, then what to say on each slide.</div>
+
+<h2>1. The project in one paragraph</h2>
+<p>A person who has been hit by a cybercrime types what happened (in English or Hinglish) or uploads a screenshot.
+The system works out what kind of crime it is, understands the key facts (was money lost, when, how they were contacted),
+and gives the victim the next steps to take, where <b>every step comes from an official source</b> (RBI, I4C, CERT-In, NPCI, DoT, SEBI, MeitY).
+The cyber cell officer gets a short brief, a priority score from 1 to 5, similar past cases, and links to other complaints that share the same phone number, UPI ID or link.</p>
+<div class="key"><b>Core idea:</b> "The model classifies. The playbooks prescribe." The AI only understands the complaint. It never invents an action. Every action shown points to an official document.</div>
+
+<h2>2. The problem we solve</h2>
+<ul>
+<li>Lakhs of cybercrime complaints reach the national portal (NCRP, cybercrime.gov.in) every year.</li>
+<li>Victims don't know what to do first. In money fraud, the first hours matter (the "golden hour"): calling 1930 quickly can freeze the money.</li>
+<li>Officers read long, messy complaints by hand and sort them into categories.</li>
+<li>Generic chatbots can make up phone numbers, laws or steps. That is dangerous here.</li>
+</ul>
+
+<h2>3. Phase 1 vs Phase 2 (what changed and why)</h2>
+<table>
+<tr><th>Area</th><th>Phase 1 (Semester 7)</th><th>Phase 2 (now)</th><th>Why we changed</th></tr>
+<tr><td>Crime type</td><td>LLM (Llama 3.2, 3B) guesses the label using similar past complaints</td><td>Fine-tuned HingRoBERTa model + vote of similar past cases</td><td>The LLM got 35.6% of sub-types right; a trained model is much better and faster</td></tr>
+<tr><td>Search</td><td>Meaning (vector) search only</td><td>Keyword (BM25) + meaning search, combined; rerank for official steps</td><td>Vector search missed exact words like OTP, UPI, KYC</td></tr>
+<tr><td>Advice</td><td>Few general steps</td><td>Steps from 36 official documents + 79 checked playbook steps, every sentence cited</td><td>Old steps were generic, some sources outdated</td></tr>
+<tr><td>Safety</td><td>LLM checks its own answer</td><td>Code checks every answer (cite check, number check, must-show steps)</td><td>An LLM cannot be trusted to check itself</td></tr>
+<tr><td>Requests</td><td>Greeting or complaint</td><td>Chat, help question, scam check, complaint</td><td>Real users ask many kinds of things</td></tr>
+<tr><td>Testing</td><td>Small sample, inflated numbers</td><td>Proper train / validation / test split, compared with a published paper</td><td>Old dataset had only 1,083 unique texts in 300,999 rows</td></tr>
+<tr><td>Runs on</td><td>Laptop</td><td>AWS cloud (planned, next 4 weeks)</td><td>Speed, scale, a real product</td></tr>
+</table>
+
+<h2>4. How it works: the flow, step by step</h2>
+<p>The flow is built with <b>LangGraph</b> (a library that runs a set of steps, called nodes, as a graph). In the cloud it runs inside one AWS Lambda function.</p>
+<table>
+<tr><th>#</th><th>Node</th><th>What it does (plain words)</th><th>Uses</th></tr>
+<tr><td>1</td><td>Read screenshot</td><td>Pulls text out of an uploaded image (OCR)</td><td>EasyOCR now, Textract on AWS</td></tr>
+<tr><td>2</td><td>Clean input</td><td>Tidies the text; finds phone numbers, UPI IDs, links, account numbers with regex (pattern rules)</td><td>Code</td></tr>
+<tr><td>3</td><td>Hide personal data</td><td>Replaces names, phones etc. with tokens before text goes to a cloud LLM (built, not yet connected)</td><td>Regex + Comprehend</td></tr>
+<tr><td>4</td><td>Understand request</td><td>Decides: chat, help question, scam check or complaint. Rules first, LLM only if unsure</td><td>Rules + LLM</td></tr>
+<tr><td>5a</td><td>Chat reply</td><td>Answers "hi", "thanks"</td><td>LLM</td></tr>
+<tr><td>5b</td><td>Answer question</td><td>General help ("how to block my card"). Planned: LLM first, official source only if a relevant one is found</td><td>LLM + search</td></tr>
+<tr><td>5c</td><td>Scam check</td><td>"Is this message a scam?" Red-flag rules + similar known scams; planned: a light LLM decides and explains</td><td>Regex + BM25 (+ LLM)</td></tr>
+<tr><td>6</td><td>Classify crime</td><td>Fine-tuned model gives the crime type; a vote of the 10 most similar past complaints corrects it</td><td>HingRoBERTa + search</td></tr>
+<tr><td>7</td><td>Read complaint</td><td>LLM writes a short understanding: money lost yes/no/unknown, when, how contacted, platforms, what the victim already did, a search query</td><td>LLM</td></tr>
+<tr><td>8</td><td>Find official steps</td><td>Searches playbook steps (for this crime type) and official documents by keyword + meaning, then a reranker picks the best</td><td>BM25 + vectors + reranker</td></tr>
+<tr><td>9</td><td>Write advice</td><td>LLM writes the advice using only the steps found. Each sentence must cite one of the retrieved ids (forced by a JSON schema)</td><td>LLM</td></tr>
+<tr><td>10</td><td>Safety check</td><td>Code drops sentences with no valid citation, with invented numbers, or repeated. Adds must-show steps (e.g. call 1930 when money was lost). If too little is left, shows the official steps word for word</td><td>Code + safety_rules.json</td></tr>
+<tr><td>11</td><td>Priority score</td><td>1 to 5 (see below), with the reasons shown</td><td>Rules</td></tr>
+<tr><td>12</td><td>Save &amp; link cases</td><td>Stores the case; links it to other complaints with the same phone, UPI ID, link, email or account</td><td>JSONL now, DynamoDB on AWS</td></tr>
+<tr><td>13</td><td>Answer</td><td>Citizen: cited advice. Officer: brief, priority, similar and linked cases</td><td>Dashboards (React)</td></tr>
+</table>
+
+<h3>Priority score (1 to 5)</h3>
+<ul>
+<li>Start from a base score by crime type (e.g. CSAM and terrorism are high).</li>
+<li>+1 if money was lost. +1 if it happened today or yesterday (golden hour). +1 for police impersonation ("digital arrest") or sextortion tactics.</li>
+<li>Capped at 5. It is rule-based on purpose: an officer can see and check every reason. It still needs to be validated against officers' own rankings.</li>
+</ul>
+
+<h2>5. Key ideas you must be able to explain</h2>
+
+<h3>5.1 The classifier: fine-tuned model + retrieval vote (late fusion)</h3>
+<ul>
+<li><b>Fine-tuning</b>: we took a pre-trained language model, <b>HingRoBERTa</b> (made by L3Cube Pune for Hindi-English mixed text), and trained it further on 68,700 labelled complaints so it learns our crime types.</li>
+<li><b>Retrieval vote</b>: for a new complaint, we find the most similar past complaints in the training set and look at their labels. Each neighbour "votes" for its crime type.</li>
+<li><b>Fusion</b>: final score = a &times; model probability + (1 &minus; a) &times; vote share. The weight <i>a</i> and the number of neighbours <i>k</i> are chosen on the validation set only. Best on the benchmark: a = 0.6, k = 5 (BM25).</li>
+<li>Result on the IIT Kanpur benchmark: model alone 74.03% accuracy, model + vote <b>75.20%</b> (weighted-F1 0.733), above the published 74.41% / 0.715.</li>
+</ul>
+<div class="box"><b>If the panel asks "is this from a paper?":</b> Yes. Mixing a trained model's prediction with the labels of retrieved neighbours is the idea of <b>kNN-LM</b> (Khandelwal et al., "Generalization through Memorization: Nearest Neighbor Language Models", ICLR 2020, arXiv 1911.00172). For classification, <b>REINA</b> (Wang et al., "Training Data is More Valuable than You Think", ACL 2022, arXiv 2203.08773) shows that retrieving labelled training examples helps. Rajani et al. 2020 (arXiv 2010.09030) explain classifier decisions with nearest neighbours. Keyword search is <b>BM25</b> (Robertson &amp; Zaragoza 2009, "The Probabilistic Relevance Framework: BM25 and Beyond").</div>
+
+<h3>5.2 Where search (retrieval) is used: 4 places</h3>
+<table>
+<tr><th></th><th>Where</th><th>What is searched</th><th>Method</th><th>Measured?</th></tr>
+<tr><td>R1</td><td>Classify crime (vote)</td><td>68,700 training complaints</td><td>BM25 on benchmark; keyword + meaning in the app</td><td>Yes: +1.2 points accuracy</td></tr>
+<tr><td>R2</td><td>Similar cases for the officer</td><td>Training complaints</td><td>Hybrid (BM25 + vector, combined with RRF)</td><td>Yes: hit@4 57.4%</td></tr>
+<tr><td>R3</td><td>Find official steps</td><td>79 playbook steps + 730 chunks of 36 official documents</td><td>Hybrid + cross-encoder reranker</td><td>Not yet (planned, see PDF 2)</td></tr>
+<tr><td>R4</td><td>Scam check</td><td>13 known scam patterns</td><td>BM25 + 10 red-flag rules</td><td>Not yet</td></tr>
+</table>
+<ul>
+<li><b>BM25</b> = keyword search (counts matching words, rare words count more). Good for exact words: OTP, UPI, KYC.</li>
+<li><b>Vector / meaning search</b> = turns text into numbers (embeddings) so "money taken from account" matches "amount debited".</li>
+<li><b>Hybrid + RRF</b> (Reciprocal Rank Fusion) = run both, then merge the two ranked lists: items high in either list rise to the top.</li>
+<li><b>Reranker</b> = a slower model that reads the query and each candidate together and re-orders the top 20.</li>
+</ul>
+
+<h3>5.3 How we stop made-up advice</h3>
+<ul>
+<li>The LLM can only cite ids of passages we actually retrieved (the citation field is a fixed list).</li>
+<li>Any number (phone, amount, days) must appear in the complaint or a retrieved passage, else the sentence is dropped.</li>
+<li>Required steps are added by code: 1930 when money is lost; for child abuse content "do not screenshot or share", etc.</li>
+<li>If fewer than 2 sentences survive, we show the official steps word for word instead.</li>
+</ul>
+
+<h3>5.4 Why AWS Bedrock</h3>
+<ul>
+<li>Locally one complaint takes about 1.5 to 2.5 minutes on Llama 3.2 (laptop CPU). Bedrock (Amazon Nova Micro / Lite) answers in seconds.</li>
+<li>Pay only per use; whole project budget is $40.</li>
+<li>Titan embeddings replace the local nomic model for meaning search. BM25 runs inside Lambda; indexes and the model are kept in S3.</li>
+</ul>
+
+<h2>6. Honest status (do not over-claim)</h2>
+<table>
+<tr><th>Done (runs on the laptop)</th><th>In progress</th><th>Next (4-week plan)</th></tr>
+<tr><td>Data cleaning + split; TF-IDF baseline; fine-tuned model; fusion; request type; official steps with sources; triage RAG + safety check; priority; scam check (rules); linked cases; both dashboards; 210 automated tests passing</td>
+<td>Hide personal data (built, not connected); help answers "LLM first"; scam check with a light LLM</td>
+<td>Docker + AWS (Lambda, Bedrock, S3, DynamoDB, Cognito, Textract); full evaluation incl. RAG; research paper</td></tr>
+</table>
+<div class="warn">Docker and AWS are <b>not</b> done yet. Say "next". The 75.20% result is not on the slides (Initial Results = Phase 1 only), but you can say it if asked, with the caveat in section 7.</div>
+
+<h2 class="pb">7. Likely panel questions and short answers</h2>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Why not just use ChatGPT / an LLM?</td><td>We measured it: the LLM picked the exact crime sub-type only 35.6% of the time; a simple TF-IDF model got 46.2%; our fine-tuned model is far better. LLMs also invent steps. So the LLM only reads and writes; a trained model classifies; official documents decide the actions.</td></tr>
+<tr><td>What is RAG here?</td><td>Retrieval-Augmented Generation: before the LLM writes advice, we search official documents and playbook steps and give the best passages to the LLM. It must cite them.</td></tr>
+<tr><td>Is 75.20% vs 74.41% a real gain?</td><td>It is on the same data and split as IIT Kanpur, tuned on validation, tested once. Caveat: 10.8% of their test texts also appear in train, so retrieval can find the exact text. We will re-score on non-duplicate test rows before claiming it in the paper.</td></tr>
+<tr><td>Why is macro-F1 low (0.40) when accuracy is 74%?</td><td>Accuracy is dominated by big classes (financial fraud is ~60% of data). Macro-F1 averages all classes equally, and some tiny classes (cyber trafficking, 61 test rows) are near zero. Their labels are also noisy.</td></tr>
+<tr><td>Why HingRoBERTa?</td><td>It is trained on Hindi-English mixed text, it is the model the IIT Kanpur paper found best, and it fits our 4 GB GPU. MuRIL could not even learn 64 rows in our test.</td></tr>
+<tr><td>What if the crime type is wrong?</td><td>The officer sees the top 3 types with confidence. Triage steps come from search over both the playbook steps and official documents, and safety rules add must-show steps using the understanding (e.g. money lost) not just the label.</td></tr>
+<tr><td>How is the data protected?</td><td>Dataset stays local, never in the public repo. Personal details are hidden before the cloud LLM (node 3). Officers and citizens have separate logins (Cognito).</td></tr>
+<tr><td>Where is the dataset from?</td><td>IndiaAI CyberGuard AI Hackathon 2024 (I4C, Ministry of Home Affairs): real NCRP complaints. Same data as the IIT Kanpur paper (arXiv 2412.16614).</td></tr>
+<tr><td>How will you evaluate the RAG?</td><td>See PDF 2: retrieval recall@k and MRR, step precision/recall vs a gold list, citation accuracy, faithfulness, 1930 recall, invented-number rate; ablation rules vs RAG vs RAG + safety.</td></tr>
+<tr><td>What does it cost?</td><td>Estimated $9 to 22 for the whole project; hard cap $40 with budget alarms.</td></tr>
+</table>
+
+<h2 class="pb">8. Speaker script, slide by slide</h2>
+<p class="small">About 15 minutes total, so roughly 1 minute per slide; spend more on slides 7 and 13. Say it in your own words; these are the points to hit.</p>
+
+<div class="slide"><b class="t">Slide 1: Title</b> <span class="time">(20 s)</span><br>
+"Good morning. Our project is Cybercrime Triage AI. It reads a cybercrime complaint, finds the crime type, and gives the victim and the cyber cell next steps that come from official sources. This is Phase 2, Review 1."</div>
+
+<div class="slide"><b class="t">Slide 2: Project Overview</b> <span class="time">(1 min)</span><br>
+Problem: lakhs of complaints on NCRP; victims lose the golden hour; officers sort messy Hinglish complaints by hand.<br>
+Objectives: find the crime type, understand what happened, give cited next steps, help officers prioritise.<br>
+Scope: 14 categories / 29 sub-types, text or screenshot, two users, official Indian sources.<br>
+End with the core idea: "the model only understands; every action comes from an official source."</div>
+
+<div class="slide"><b class="t">Slide 3: Phase 1 Outcomes</b> <span class="time">(1 min)</span><br>
+"In Phase 1 we built a working prototype with a local LLM and vector search, OCR and two dashboards. We learned four things: the LLM was not reliable at choosing the crime type, vector search missed exact keywords like OTP, the advice was too general, and we had no proper accuracy test. Phase 2 fixes each one."</div>
+
+<div class="slide"><b class="t">Slide 4: Phase 1 to Phase 2</b> <span class="time">(1 min)</span><br>
+Walk the table row by row quickly. Stress three rows: crime type (trained model + vote), safety (code checks, not the LLM), testing (proper split, compared with a published paper).</div>
+
+<div class="slide"><b class="t">Slide 5: Functional Requirements</b> <span class="time">(45 s)</span><br>
+"These are the nine things the system must do." Read FR1 to FR9 briefly; highlight FR5 (every action has an official source) and FR9 (link complaints sharing the same phone / UPI / link).</div>
+
+<div class="slide"><b class="t">Slide 6: Non-Functional Requirements</b> <span class="time">(45 s)</span><br>
+Trustworthy (no uncited actions), private (personal data hidden before the cloud), language (English + Hinglish), low cost ($40 budget, pay per use), scalable (serverless), tested (fixed split, 210 automated tests).</div>
+
+<div class="slide"><b class="t">Slide 7: System Architecture</b> <span class="time">(2 to 3 min)</span><br>
+Left: "The citizen or officer opens the website, served from S3 through CloudFront, logs in with Cognito, and requests go through API Gateway to one Lambda function."<br>
+Middle: "Inside Lambda, LangGraph runs these steps. We read a screenshot if any, clean the text, hide personal data, and understand the request. Chat, help questions and scam checks get their own short paths. A complaint is classified by our trained model plus a vote of similar past cases. Then the LLM reads the complaint, we find official steps by keyword and meaning search with reranking, the LLM writes advice, and the safety check removes anything not backed by a source. Then priority, save and link, and the answer goes to the citizen and the officer."<br>
+Right: "Textract reads screenshots, Bedrock runs the LLM steps, Titan does meaning search, S3 holds the model, indexes and documents, DynamoDB stores cases."</div>
+
+<div class="slide"><b class="t">Slides 8 and 9: Module Description</b> <span class="time">(1.5 min total)</span><br>
+Same nodes as the diagram, one line each. On slide 9 spend a moment on Safety check and Scam check (red flags + similar known scams go to a light LLM; strong red flags are never called safe).</div>
+
+<div class="slide"><b class="t">Slide 10: Technology Stack</b> <span class="time">(30 s)</span><br>
+Python, PyTorch + Hugging Face for the model, BM25 + ChromaDB + a cross-encoder for search, LangGraph + FastAPI backend, React frontend, AWS services for the cloud; trained on a laptop RTX 3050 (4 GB).</div>
+
+<div class="slide"><b class="t">Slide 11: Dataset</b> <span class="time">(1 min)</span><br>
+"We use the IndiaAI CyberGuard 2024 dataset from I4C: real NCRP complaints in English and Hinglish. 1,24,915 raw rows, 1,14,942 after removing empty texts and duplicates, 14 categories, median 53 words. IIT Kanpur published results on this data; we followed their cleaning and split (68,700 / 17,175 / 29,067) so our numbers are directly comparable."</div>
+
+<div class="slide"><b class="t">Slide 12: Implementation Progress</b> <span class="time">(1 min)</span><br>
+"Green is done and runs end to end on the laptop. Orange is built or in progress. Docker and the AWS services are next; that is Week 1 and 2 of our plan."</div>
+
+<div class="slide"><b class="t">Slide 13: Initial Results</b> <span class="time">(2 min)</span><br>
+Left: read the sample complaint, the crime type, and the three cited steps. "Notice every step has its source in brackets."<br>
+Right: "With the Phase 1 approach, RAG + LLM, we got 60.4% of crime categories right but only 35.6% of exact sub-types. Finding similar past cases works: 57.4% of the time a correct match is in the top 4. A simple trained baseline, TF-IDF with logistic regression, already beat the LLM: 65.1% category, 46.2% sub-type. That is why Phase 2 uses a trained model for classification."<br>
+If asked about Phase 2 numbers: model 74.03%, with retrieval vote 75.20%, vs IIT Kanpur 74.41%.</div>
+
+<div class="slide"><b class="t">Slide 14: Challenges</b> <span class="time">(1 min)</span><br>
+Pick three: messy unbalanced data (cleaned, fair scores), LLM making things up (citations + safety check), training crashes on a 4 GB GPU (lower memory settings, save points, auto-restart).</div>
+
+<div class="slide"><b class="t">Slide 15: Work Completed vs Planned</b> <span class="time">(45 s)</span><br>
+Planned and done; done beyond the plan (trained classifier, retrieval vote, IIT Kanpur comparison, official document search, scam check to complaint, linked cases); planned and not yet done (personal-data hiding in the live flow, LLM-first help, scam check with LLM, AWS, full evaluation).</div>
+
+<div class="slide"><b class="t">Slide 16: Work Plan (4 weeks)</b> <span class="time">(1 min)</span><br>
+"Week 1 we move to AWS: budget alarm, Docker image, Lambda + API Gateway, LLM steps on Bedrock. Week 2 we finish the cloud: website, login, DynamoDB, Textract, and the pending features. Week 3 we evaluate everything: crime type, search quality, advice quality, scam check, speed and cost. Week 4 we write the research paper with these results, do a final check with one complaint per crime type, and the demo."</div>
+
+<div class="slide"><b class="t">Slide 17: Thank You</b><br>"Thank you. We are happy to take questions."</div>
+
+</body></html>

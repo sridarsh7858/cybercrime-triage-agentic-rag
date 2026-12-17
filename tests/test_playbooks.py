@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -40,7 +41,10 @@ def test_every_selected_step_is_fully_cited(label):
 
 
 def test_every_source_is_used_and_checked():
+    # a source is cited by a playbook step or by passages of the RAG knowledge base
+    manifest = Path(__file__).resolve().parents[1] / "knowledge" / "manifest.json"
     used = {s.source for s in PB.steps}
+    used |= {d["source"] for d in json.loads(manifest.read_text(encoding="utf-8"))["documents"]}
     assert set(PB.sources) == used, f"unused sources: {set(PB.sources) - used}"
     for key, src in PB.sources.items():
         assert src.verified_on >= "2026-12-01", key
